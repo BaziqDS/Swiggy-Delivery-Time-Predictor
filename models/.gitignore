@@ -1,0 +1,2 @@
+# Keep trained model artifacts tracked for reproducibility and Streamlit deployment
+*.tmp
