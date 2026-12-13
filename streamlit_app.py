@@ -30,56 +30,65 @@ matplotlib.use("Agg")
 st.set_page_config(
     page_title="Swiggy Delivery Time Predictor",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-DASHBOARDBLOCKS_CSS = """
+# shadcn/ui Zinc design tokens: hairline borders, Inter, no gradients, no glow.
+ZINC_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-html, body, [class*="css"] {
+html, body, [class*="css"], .stMarkdown, button, input {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: #09090B;
 }
+
+/* No sidebar anywhere: hide the panel and its expand control. */
+section[data-testid="stSidebar"],
+div[data-testid="stSidebarCollapsedControl"],
+button[data-testid="stExpandSidebarButton"],
+div[data-testid="collapsedControl"] {
+    display: none !important;
+}
+
 header[data-testid="stHeader"] {
     background: transparent;
-    height: 2.2rem;
+    height: 0;
 }
 .block-container {
-    padding-top: 1.15rem;
-    padding-bottom: 1.5rem;
-    padding-left: 1.75rem;
-    padding-right: 1.75rem;
+    padding-top: 1.1rem;
+    padding-bottom: 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
     max-width: 1440px;
-}
-section[data-testid="stSidebar"] {
-    background-color: #FAFAFA;
-    border-right: 1px solid #E4E4E7;
-    width: 345px !important;
-}
-section[data-testid="stSidebar"] > div {
-    padding-top: 1rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
 }
 div[data-testid="stVerticalBlockBorderWrapper"] {
     border: 1px solid #E4E4E7 !important;
-    border-radius: 10px !important;
+    border-radius: 12px !important;
     background: #FFFFFF !important;
-    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.03);
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
 }
-.sb-brand {
+
+/* Top bar */
+.topbar {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding-bottom: 0.65rem;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1rem;
     border-bottom: 1px solid #E4E4E7;
-    margin-bottom: 0.75rem;
 }
-.sb-logo {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
     background: #18181B;
     color: #FAFAFA;
     font-size: 0.8rem;
@@ -87,57 +96,184 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+.brand-title {
+    font-size: 1.2rem;
+    font-weight: 600;
     letter-spacing: -0.02em;
-}
-.sb-title {
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #09090B;
-    line-height: 1.15;
-}
-.sb-sub {
-    font-size: 0.74rem;
-    color: #71717A;
-}
-.sb-field-label {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #09090B;
-    margin-top: 0.35rem;
-    margin-bottom: -0.55rem;
-}
-.page-heading {
-    margin: 0.15rem 0 0 0;
-    font-size: 1.45rem;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    color: #09090B;
     line-height: 1.2;
+    color: #09090B;
 }
-.card-header-title {
-    margin: 0;
+.pill-row {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid #E4E4E7;
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #3F3F46;
+    background: #FFFFFF;
+    white-space: nowrap;
+}
+.pill b {
+    color: #09090B;
+    font-weight: 600;
+}
+
+/* Card headers */
+.card-title {
+    margin: 0 0 0.5rem 0;
     font-size: 0.95rem;
     font-weight: 600;
     color: #09090B;
     letter-spacing: -0.01em;
 }
-.card-header-desc {
-    margin: 0.15rem 0 0.55rem 0;
-    font-size: 0.8rem;
-    color: #71717A;
+
+/* Field label for shadcn controls that only carry an aria label */
+.field-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #09090B;
+    line-height: 1.5;
+    margin: 0.15rem 0 -0.25rem 0;
+    padding-bottom: 0.1rem;
+    white-space: nowrap;
 }
+
+/* High-contrast shadcn Zinc segmented controls */
+div[data-testid="stButtonGroup"] {
+    gap: 0.3rem;
+}
+div[data-testid="stButtonGroup"] button {
+    border-radius: 7px !important;
+    border: 1px solid #E4E4E7 !important;
+    background-color: #FFFFFF !important;
+    color: #3F3F46 !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    padding: 0.28rem 0.65rem !important;
+    min-height: 2rem !important;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+}
+div[data-testid="stButtonGroup"] button:hover {
+    background-color: #F4F4F5 !important;
+    border-color: #D4D4D8 !important;
+    color: #09090B !important;
+}
+div[data-testid="stButtonGroup"] button[kind="segmented_controlActive"],
+div[data-testid="stButtonGroup"] button[aria-pressed="true"],
+div[data-testid="stButtonGroup"] button[aria-checked="true"] {
+    background-color: #18181B !important;
+    border-color: #18181B !important;
+    color: #FAFAFA !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.18) !important;
+}
+div[data-testid="stButtonGroup"] button[kind="segmented_controlActive"] p,
+div[data-testid="stButtonGroup"] button[aria-pressed="true"] p,
+div[data-testid="stButtonGroup"] button[aria-checked="true"] p {
+    color: #FAFAFA !important;
+}
+div[data-testid="stWidgetLabel"] p {
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    color: #09090B !important;
+}
+
+/* Map footer */
 .coord-bar {
     font-size: 0.78rem;
     color: #71717A;
-    margin-top: 0.4rem;
     display: flex;
-    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.3rem 1rem;
+    line-height: 1.5;
+    padding-top: 0.35rem;
 }
 .coord-bar b {
     color: #09090B;
     font-weight: 500;
+}
+
+/* ETA result block */
+.eta-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #71717A;
+}
+.eta-value {
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: #09090B;
+    margin-top: 0.15rem;
+}
+.eta-value span {
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #71717A;
+    margin-left: 0.2rem;
+}
+.eta-value.muted {
+    color: #A1A1AA;
+    font-size: 2rem;
+}
+.eta-hint {
+    font-size: 0.8rem;
+    color: #52525B;
+    margin-top: 0.2rem;
+    line-height: 1.45;
+}
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid #E4E4E7;
+    border-radius: 8px;
+    margin: 0.8rem 0 0.4rem 0;
+}
+.stat-grid > div {
+    padding: 0.5rem 0.7rem;
+    border-left: 1px solid #E4E4E7;
+    min-width: 0;
+}
+.stat-grid > div:first-child {
+    border-left: none;
+}
+.stat-grid span {
+    display: block;
+    font-size: 0.72rem;
+    color: #71717A;
+    white-space: nowrap;
+}
+.stat-grid b {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #09090B;
+    margin-top: 0.1rem;
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    border: 1px dashed #D4D4D8;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    font-size: 0.85rem;
+    color: #71717A;
+    background: #FAFAFA;
+}
+.empty-state b {
+    color: #18181B;
+    font-weight: 600;
 }
 .plain-box {
     background: #FAFAFA;
@@ -151,7 +287,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
 }
 </style>
 """
-st.markdown(DASHBOARDBLOCKS_CSS, unsafe_allow_html=True)
+st.markdown(ZINC_CSS, unsafe_allow_html=True)
 
 WEATHER_LABELS = {
     "sunny": "Sunny",
@@ -319,7 +455,7 @@ def plot_attribution_chart(
     ax.set_axisbelow(True)
 
     max_abs = max((abs(v) for v in values), default=1.0)
-    pad = max(max_abs * 0.22, 0.35)
+    pad = max(max_abs * 0.34, 0.5)
     ax.set_xlim(-max_abs - pad, max_abs + pad)
 
     for bar, val in zip(bars, values):
@@ -378,290 +514,569 @@ def init_state() -> None:
             st.session_state[key] = val
 
 
+def field_label(text: str) -> None:
+    """Visible label above shadcn controls (toggle groups) that only render an aria label."""
+    st.markdown(f'<div class="field-label">{text}</div>', unsafe_allow_html=True)
+
+
+def clear_prediction() -> None:
+    st.session_state.prediction_result = None
+    st.session_state.explanation_result = None
+    st.session_state.prediction_signature = None
+
+
+def render_order_controls(selected_restaurant: Restaurant) -> None:
+    """Order and environment inputs, laid out as a compact 2-column grid."""
+    c1, c2 = st.columns(2, gap="medium")
+    with c1:
+        w_val = ui.select(
+            "Weather",
+            options=list(WEATHER_LABELS.keys()),
+            value=st.session_state.in_weather,
+            format_func=lambda k: WEATHER_LABELS[k],
+            key="in_weather_select",
+            width="stretch",
+        )
+        if w_val is not None:
+            st.session_state.in_weather = w_val
+    with c2:
+        ct_val = ui.select(
+            "City Area",
+            options=list(CITY_TYPE_LABELS.keys()),
+            value=st.session_state.in_city_type,
+            format_func=lambda k: CITY_TYPE_LABELS[k],
+            key=f"in_city_type_select_{selected_restaurant.id}",
+            width="stretch",
+        )
+        if ct_val is not None:
+            st.session_state.in_city_type = ct_val
+
+    c3, c4 = st.columns(2, gap="medium")
+    with c3:
+        t_val = st.segmented_control(
+            "Road Traffic",
+            options=list(TRAFFIC_LABELS.keys()),
+            default=st.session_state.in_traffic,
+            selection_mode="single",
+            format_func=lambda k: TRAFFIC_LABELS[k],
+            key="in_traffic_toggle",
+            width="stretch",
+        )
+        if t_val is not None:
+            st.session_state.in_traffic = t_val
+    with c4:
+        o_val = st.segmented_control(
+            "Order Type",
+            options=list(ORDER_LABELS.keys()),
+            default=st.session_state.in_order_type,
+            selection_mode="single",
+            format_func=lambda k: ORDER_LABELS[k],
+            key="in_order_type_toggle",
+            width="stretch",
+        )
+        if o_val is not None:
+            st.session_state.in_order_type = o_val
+
+    c5, c6 = st.columns(2, gap="medium", vertical_alignment="bottom")
+    with c5:
+        m_val = st.segmented_control(
+            "Batched Deliveries",
+            options=[0, 1, 2, 3],
+            default=st.session_state.in_multiple,
+            selection_mode="single",
+            format_func=str,
+            key="in_multiple_toggle",
+            width="stretch",
+        )
+        if m_val is not None:
+            st.session_state.in_multiple = int(m_val)
+    with c6:
+        st.session_state.in_festival = bool(
+            ui.switch(
+                "Festival Day",
+                value=bool(st.session_state.in_festival),
+                key="in_festival_switch",
+            )
+        )
+
+
+def render_rider_controls() -> None:
+    """Schedule, rider, and vehicle inputs, laid out as a compact 2-column grid."""
+    c1, c2 = st.columns(2, gap="medium")
+    with c1:
+        d_val = ui.date_picker(
+            label="Order Date",
+            value=st.session_state.in_order_date,
+            min_date=date(2026, 2, 1),
+            max_date=date(2026, 4, 30),
+            key="in_order_date_picker",
+            width="stretch",
+        )
+        if isinstance(d_val, date):
+            st.session_state.in_order_date = d_val
+    with c2:
+        h_val = ui.select(
+            "Order Hour",
+            options=HOUR_OPTIONS,
+            value=st.session_state.in_order_hour,
+            format_func=lambda h: f"{h:02d}:00",
+            key="in_order_hour_select",
+            width="stretch",
+        )
+        if h_val is not None:
+            st.session_state.in_order_hour = int(h_val)
+
+    c3, c4 = st.columns(2, gap="medium")
+    with c3:
+        st.session_state.in_age = int(
+            ui.slider(
+                "Rider Age",
+                min_value=20,
+                max_value=39,
+                value=int(st.session_state.in_age),
+                step=1,
+                key="in_age_slider",
+            )
+        )
+    with c4:
+        st.session_state.in_ratings = float(
+            ui.slider(
+                "Rider Rating",
+                min_value=2.5,
+                max_value=5.0,
+                value=float(st.session_state.in_ratings),
+                step=0.1,
+                key="in_ratings_slider",
+            )
+        )
+
+    c5, c6 = st.columns(2, gap="medium")
+    with c5:
+        p_val = st.segmented_control(
+            "Prep & Pickup Time",
+            options=[5, 10, 15],
+            default=int(st.session_state.in_pickup_min),
+            selection_mode="single",
+            format_func=lambda m: f"{m} min",
+            key="in_pickup_toggle",
+            width="stretch",
+        )
+        if p_val is not None:
+            st.session_state.in_pickup_min = int(p_val)
+    with c6:
+        vc_val = st.segmented_control(
+            "Vehicle Condition",
+            options=[0, 1, 2],
+            default=st.session_state.in_vehicle_cond,
+            selection_mode="single",
+            format_func=lambda k: VEHICLE_COND_LABELS[k],
+            key="in_vehicle_cond_toggle",
+            width="stretch",
+        )
+        if vc_val is not None:
+            st.session_state.in_vehicle_cond = int(vc_val)
+
+    v_val = ui.select(
+        "Vehicle Type",
+        options=list(VEHICLE_LABELS.keys()),
+        value=st.session_state.in_vehicle,
+        format_func=lambda k: VEHICLE_LABELS[k],
+        key="in_vehicle_select",
+        width="stretch",
+    )
+    if v_val is not None:
+        st.session_state.in_vehicle = v_val
+
+
+def render_feature_table(predictor: DeliveryTimePredictor, selected_restaurant: Restaurant) -> None:
+    """Inspectable view of the 18 raw model input features for the current inputs."""
+    if st.session_state.delivery_coords is None:
+        ui.alert(
+            title="No drop-off pin",
+            variant="default",
+            key="features_wait_alert",
+            width="stretch",
+        )
+        return
+
+    d_lat, d_lon = st.session_state.delivery_coords
+    try:
+        raw_df, _, _ = predictor.build_feature_row(
+            age=st.session_state.in_age,
+            ratings=st.session_state.in_ratings,
+            weather=st.session_state.in_weather,
+            traffic=st.session_state.in_traffic,
+            vehicle_condition=st.session_state.in_vehicle_cond,
+            type_of_order=st.session_state.in_order_type,
+            type_of_vehicle=st.session_state.in_vehicle,
+            multiple_deliveries=st.session_state.in_multiple,
+            festival="yes" if st.session_state.in_festival else "no",
+            city_type=st.session_state.in_city_type,
+            city_name=selected_restaurant.city_code,
+            order_date=st.session_state.in_order_date,
+            order_time=time(st.session_state.in_order_hour, 0),
+            pickup_time_minutes=st.session_state.in_pickup_min,
+            restaurant_lat=selected_restaurant.lat,
+            restaurant_lon=selected_restaurant.lon,
+            delivery_lat=d_lat,
+            delivery_lon=d_lon,
+        )
+    except ValueError as exc:
+        ui.alert(
+            title="Out-of-range location",
+            description=str(exc),
+            variant="destructive",
+            key="features_invalid_alert",
+            width="stretch",
+        )
+        return
+
+    feat_rows = [
+        {
+            "Feature": col,
+            "Value": f"{raw_df.iloc[0][col]:.2f}"
+            if isinstance(raw_df.iloc[0][col], float)
+            else str(raw_df.iloc[0][col]),
+        }
+        for col in raw_df.columns
+    ]
+    ui.table(
+        feat_rows,
+        columns=[
+            ui.TableColumn("Feature", "Feature"),
+            ui.TableColumn("Value", "Model Input", align="right"),
+        ],
+        max_height=300,
+        key="features_table",
+        width="stretch",
+    )
+
+
+def render_explanations(exp_result: CombinedExplanation) -> None:
+    """Section 2 local explainability: SHAP, LIME, agreement, interpretation, limitations."""
+    with st.container(border=True):
+        st.markdown(
+            """
+            <div class="card-title">Explanations</div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        xai_tab = ui.tabs(
+            options=["SHAP and LIME", "Agreement and Interpretation"],
+            value="SHAP and LIME",
+            key="xai_tabs",
+            width="stretch",
+        )
+
+        if xai_tab == "SHAP and LIME":
+            c_shap, c_lime = st.columns(2, gap="large")
+
+            with c_shap:
+                shap_fig = plot_attribution_chart(
+                    exp_result.shap.feature_attributions,
+                    title="SHAP",
+                    xlabel="Contribution (min)",
+                    top_k=8,
+                )
+                st.pyplot(shap_fig, width="stretch")
+                plt.close(shap_fig)
+
+                shap_diag_rows = [
+                    {"Metric": "Output Scale", "Value": exp_result.shap.output_scale},
+                    {"Metric": "SHAP Baseline (Expected Value)", "Value": f"{exp_result.shap.expected_value:.4f} min"},
+                    {"Metric": "Reconstructed Model Output", "Value": f"{exp_result.shap.reconstructed_output:.4f} min"},
+                    {"Metric": "Absolute Reconstruction Error", "Value": f"{exp_result.shap.abs_reconstruction_error:.2e} min"},
+                ]
+                ui.table(
+                    shap_diag_rows,
+                    columns=[
+                        ui.TableColumn("Metric", "SHAP Diagnostic"),
+                        ui.TableColumn("Value", "Value", align="right"),
+                    ],
+                    key="shap_diag_table",
+                    width="stretch",
+                )
+
+            with c_lime:
+                lime_fig = plot_attribution_chart(
+                    exp_result.lime.feature_attributions,
+                    title="LIME",
+                    xlabel="Local weight (min)",
+                    top_k=8,
+                    rule_labels=exp_result.lime.feature_rules,
+                )
+                st.pyplot(lime_fig, width="stretch")
+                plt.close(lime_fig)
+
+                lime_diag_rows = [
+                    {"Metric": "Output Scale", "Value": exp_result.shap.output_scale},
+                    {"Metric": "Local Weighted Fidelity (R2)", "Value": f"{exp_result.lime.local_fidelity_r2:.4f}"},
+                    {"Metric": "Black-Box Model Prediction", "Value": f"{exp_result.lime.black_box_prediction:.4f} min"},
+                    {"Metric": "Local Surrogate Prediction", "Value": f"{exp_result.lime.local_surrogate_prediction:.4f} min"},
+                ]
+                ui.table(
+                    lime_diag_rows,
+                    columns=[
+                        ui.TableColumn("Metric", "LIME Diagnostic"),
+                        ui.TableColumn("Value", "Value", align="right"),
+                    ],
+                    key="lime_diag_table",
+                    width="stretch",
+                )
+            return
+
+        agr = exp_result.agreement
+        col_agr, col_plain = st.columns([1.15, 1.0], gap="large")
+
+        with col_agr:
+            m_a1, m_a2 = st.columns(2, gap="small")
+            with m_a1:
+                ui.metric_card(
+                    label="Top-3 Feature Agreement",
+                    value=f"{agr.top3_agreement:.2f}",
+                    delta=f"{len(agr.shared_top3)} of 3 shared",
+                    variant="dashboard",
+                    size="sm",
+                    key="xai_top3_card",
+                    width="stretch",
+                )
+            with m_a2:
+                if agr.directional_agreement is not None:
+                    dir_val = f"{agr.directional_agreement * 100:.0f}%"
+                    dir_delta = f"{agr.same_direction_count} of {len(agr.shared_top3)} same sign"
+                else:
+                    dir_val = "N/A"
+                    dir_delta = "0 shared features"
+                ui.metric_card(
+                    label="Directional Agreement",
+                    value=dir_val,
+                    delta=dir_delta,
+                    variant="dashboard",
+                    size="sm",
+                    key="xai_dir_card",
+                    width="stretch",
+                )
+
+            comp_rows = []
+            for rank_idx in range(3):
+                s_feat = agr.shap_top3[rank_idx]
+                l_feat = agr.lime_top3[rank_idx]
+                s_val = exp_result.shap.feature_attributions[s_feat]
+                l_val = exp_result.lime.feature_attributions[l_feat]
+                comp_rows.append(
+                    {
+                        "Rank": f"#{rank_idx + 1}",
+                        "SHAP": f"{FEATURE_DISPLAY_NAMES.get(s_feat, s_feat)} ({s_val:+.2f})",
+                        "LIME": f"{FEATURE_DISPLAY_NAMES.get(l_feat, l_feat)} ({l_val:+.2f})",
+                    }
+                )
+            ui.table(
+                comp_rows,
+                columns=[
+                    ui.TableColumn("Rank", "Rank"),
+                    ui.TableColumn("SHAP", "SHAP Top-3 (min)"),
+                    ui.TableColumn("LIME", "LIME Top-3 (min)"),
+                ],
+                key="top3_comp_table",
+                width="stretch",
+            )
+
+        with col_plain:
+            st.markdown(
+                f'<div class="plain-box"><b>Interpretation</b><br><br>{exp_result.plain_language_summary}</div>',
+                unsafe_allow_html=True,
+            )
+            ui.alert(
+                title="Limitations",
+                description=exp_result.limitations_note,
+                variant="default",
+                key="xai_limitations_alert",
+                width="stretch",
+            )
+
+
 def main() -> None:
     init_state()
     predictor = load_predictor()
     explainer = load_explainer()
 
     # ==================================================================
-    # SIDEBAR: Dashboard Configuration Controls
+    # TOP BAR (no sidebar anywhere)
     # ==================================================================
-    with st.sidebar:
-        st.markdown(
-            """
-            <div class="sb-brand">
-                <div class="sb-logo">SW</div>
-                <div>
-                    <div class="sb-title">Swiggy ETA</div>
-                    <div class="sb-sub">Explainable Delivery ML</div>
-                </div>
+    st.markdown(
+        """
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-logo">SW</div>
+                <div class="brand-title">Delivery Time Prediction</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-        city_choice = ui.combobox(
-            "City",
-            options=list(CITIES.keys()),
-            value=st.session_state.active_city,
-            format_func=lambda code: f"{CITIES[code]} ({code})",
-            placeholder="Search city...",
-            clearable=False,
-            key="sb_city",
-            width="stretch",
-        )
-        selected_city = city_choice or st.session_state.active_city
-        st.session_state.active_city = selected_city
-
-        city_restaurants = get_restaurants_by_city(selected_city)
-        rest_choice = ui.select(
-            "Restaurant",
-            options=city_restaurants,
-            index=0,
-            format_func=lambda r: f"{r.name} ({r.area})",
-            key=f"sb_restaurant_{selected_city}",
-            width="stretch",
-        )
-        selected_restaurant: Restaurant = rest_choice or city_restaurants[0]
-
-        if st.session_state.active_restaurant_id != selected_restaurant.id:
-            st.session_state.active_restaurant_id = selected_restaurant.id
-            st.session_state.in_city_type = selected_restaurant.default_city_type
-            st.session_state.delivery_coords = None
-            st.session_state.last_clicked_raw = None
-            st.session_state.prediction_result = None
-            st.session_state.prediction_context = None
-            st.session_state.explanation_result = None
-            st.session_state.map_nonce += 1
-
-        ui.separator(key="sb_sep_1")
-
-        sb_tab = ui.tabs(
-            options=["Conditions", "Rider & Time"],
-            value="Conditions",
-            key="sb_tabs",
-            width="stretch",
-        )
-
-        if sb_tab == "Conditions":
-            w_val = ui.select(
-                "Weather",
-                options=list(WEATHER_LABELS.keys()),
-                value=st.session_state.in_weather,
-                format_func=lambda k: WEATHER_LABELS[k],
-                key="sb_weather",
-                width="stretch",
-            )
-            if w_val is not None:
-                st.session_state.in_weather = w_val
-
-            ct_val = ui.select(
-                "City Area",
-                options=list(CITY_TYPE_LABELS.keys()),
-                value=st.session_state.in_city_type,
-                format_func=lambda k: CITY_TYPE_LABELS[k],
-                key=f"sb_city_type_{selected_restaurant.id}",
-                width="stretch",
-            )
-            if ct_val is not None:
-                st.session_state.in_city_type = ct_val
-
-            st.markdown('<div class="sb-field-label">Road Traffic</div>', unsafe_allow_html=True)
-            t_val = ui.toggle_group(
-                options=list(TRAFFIC_LABELS.keys()),
-                value=st.session_state.in_traffic,
-                selection_mode="single",
-                format_func=lambda k: TRAFFIC_LABELS[k],
-                label="Road Traffic",
-                variant="outline",
-                size="sm",
-                key="sb_traffic",
-                width="stretch",
-            )
-            if t_val is not None:
-                st.session_state.in_traffic = t_val
-
-            st.markdown('<div class="sb-field-label">Order Type</div>', unsafe_allow_html=True)
-            o_val = ui.toggle_group(
-                options=list(ORDER_LABELS.keys()),
-                value=st.session_state.in_order_type,
-                selection_mode="single",
-                format_func=lambda k: ORDER_LABELS[k],
-                label="Order Type",
-                variant="outline",
-                size="sm",
-                key="sb_order_type",
-                width="stretch",
-            )
-            if o_val is not None:
-                st.session_state.in_order_type = o_val
-
-            st.markdown('<div class="sb-field-label">Batched Deliveries</div>', unsafe_allow_html=True)
-            m_val = ui.toggle_group(
-                options=[0, 1, 2, 3],
-                value=st.session_state.in_multiple,
-                selection_mode="single",
-                format_func=str,
-                label="Batched Deliveries",
-                variant="outline",
-                size="sm",
-                key="sb_multiple",
-                width="stretch",
-            )
-            if m_val is not None:
-                st.session_state.in_multiple = int(m_val)
-
-            st.session_state.in_festival = ui.switch(
-                "Festival Day",
-                value=bool(st.session_state.in_festival),
-                key="sb_festival",
-            )
-
-        else:
-            d_val = ui.date_picker(
-                label="Order Date (Feb to Apr)",
-                value=st.session_state.in_order_date,
-                min_date=date(2026, 2, 1),
-                max_date=date(2026, 4, 30),
-                key="sb_order_date",
-                width="stretch",
-            )
-            if isinstance(d_val, date):
-                st.session_state.in_order_date = d_val
-
-            h_val = ui.select(
-                "Order Hour",
-                options=HOUR_OPTIONS,
-                value=st.session_state.in_order_hour,
-                format_func=lambda h: f"{h:02d}:00",
-                key="sb_order_hour",
-                width="stretch",
-            )
-            if h_val is not None:
-                st.session_state.in_order_hour = int(h_val)
-
-            st.markdown('<div class="sb-field-label">Prep & Pickup Time</div>', unsafe_allow_html=True)
-            p_val = ui.toggle_group(
-                options=[5, 10, 15],
-                value=int(st.session_state.in_pickup_min),
-                selection_mode="single",
-                format_func=lambda m: f"{m} min",
-                label="Prep & Pickup Time",
-                variant="outline",
-                size="sm",
-                key="sb_pickup_min",
-                width="stretch",
-            )
-            if p_val is not None:
-                st.session_state.in_pickup_min = int(p_val)
-            st.session_state.in_age = int(
-                ui.slider(
-                    "Rider Age",
-                    min_value=20,
-                    max_value=39,
-                    value=int(st.session_state.in_age),
-                    step=1,
-                    key="sb_age",
-                )
-            )
-            st.session_state.in_ratings = float(
-                ui.slider(
-                    "Rider Rating",
-                    min_value=2.5,
-                    max_value=5.0,
-                    value=float(st.session_state.in_ratings),
-                    step=0.1,
-                    key="sb_ratings",
-                )
-            )
-
-            v_val = ui.select(
-                "Vehicle Type",
-                options=list(VEHICLE_LABELS.keys()),
-                value=st.session_state.in_vehicle,
-                format_func=lambda k: VEHICLE_LABELS[k],
-                key="sb_vehicle",
-                width="stretch",
-            )
-            if v_val is not None:
-                st.session_state.in_vehicle = v_val
-
-            st.markdown('<div class="sb-field-label">Vehicle Condition</div>', unsafe_allow_html=True)
-            vc_val = ui.toggle_group(
-                options=[0, 1, 2],
-                value=st.session_state.in_vehicle_cond,
-                selection_mode="single",
-                format_func=lambda k: VEHICLE_COND_LABELS[k],
-                label="Vehicle Condition",
-                variant="outline",
-                size="sm",
-                key="sb_vehicle_cond",
-                width="stretch",
-            )
-            if vc_val is not None:
-                st.session_state.in_vehicle_cond = int(vc_val)
+    col_map, col_side = st.columns([1.3, 1.0], gap="medium")
 
     # ==================================================================
-    # MAIN WORKSPACE: Top Bar + 4-Card KPI Strip + Map & Inspector Grid
+    # LEFT: Location card (city, restaurant, map, pin actions)
     # ==================================================================
-    top_left, top_actions = st.columns([1.4, 1.0], vertical_alignment="bottom")
-    with top_left:
-        ui.breadcrumb(
-            [
-                ui.BreadcrumbItem("Dashboard"),
-                ui.BreadcrumbItem("Explainable Delivery Predictor", current=True),
-            ],
-            key="main_breadcrumb",
-        )
-        st.markdown('<h1 class="page-heading">Delivery Time Prediction</h1>', unsafe_allow_html=True)
+    with col_map:
+        with st.container(border=True):
+            st.markdown(
+                """
+                <div class="card-title">Route</div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-    with top_actions:
-        act_1, act_2, act_3 = st.columns([1.0, 0.72, 1.35], gap="small")
-        with act_1:
-            random_clicked = ui.button(
-                "Random Pin",
-                variant="outline",
-                size="default",
-                key="top_random_pin",
-                width="stretch",
+            sel_city, sel_rest = st.columns([1.0, 1.55], gap="medium")
+            with sel_city:
+                city_choice = ui.combobox(
+                    "City",
+                    options=list(CITIES.keys()),
+                    value=st.session_state.active_city,
+                    format_func=lambda code: f"{CITIES[code]} ({code})",
+                    placeholder="Search city...",
+                    clearable=False,
+                    key="in_city_combobox",
+                    width="stretch",
+                )
+            selected_city = city_choice or st.session_state.active_city
+            st.session_state.active_city = selected_city
+
+            city_restaurants = get_restaurants_by_city(selected_city)
+            with sel_rest:
+                rest_choice = ui.select(
+                    "Restaurant",
+                    options=city_restaurants,
+                    index=0,
+                    format_func=lambda r: f"{r.name} ({r.area})",
+                    key=f"in_restaurant_select_{selected_city}",
+                    width="stretch",
+                )
+            selected_restaurant: Restaurant = rest_choice or city_restaurants[0]
+
+            if st.session_state.active_restaurant_id != selected_restaurant.id:
+                st.session_state.active_restaurant_id = selected_restaurant.id
+                st.session_state.in_city_type = selected_restaurant.default_city_type
+                st.session_state.delivery_coords = None
+                st.session_state.last_clicked_raw = None
+                st.session_state.prediction_result = None
+                st.session_state.prediction_context = None
+                st.session_state.explanation_result = None
+                st.session_state.map_nonce += 1
+
+            delivery_map = build_delivery_map(
+                restaurant=selected_restaurant,
+                delivery_coords=st.session_state.delivery_coords,
             )
-        with act_2:
-            clear_clicked = ui.button(
-                "Clear",
-                variant="ghost",
-                size="default",
-                disabled=st.session_state.delivery_coords is None,
-                key="top_clear_pin",
-                width="stretch",
+            map_state = st_folium(
+                delivery_map,
+                height=405,
+                use_container_width=True,
+                returned_objects=["last_clicked"],
+                key=f"map_{selected_restaurant.id}_{st.session_state.map_nonce}",
             )
-        with act_3:
-            predict_clicked = ui.button(
-                "Predict & Explain",
-                variant="default",
-                size="default",
-                key="top_predict",
-                width="stretch",
+
+            if map_state and map_state.get("last_clicked"):
+                clicked = (
+                    round(float(map_state["last_clicked"]["lat"]), 6),
+                    round(float(map_state["last_clicked"]["lng"]), 6),
+                )
+                if clicked != st.session_state.last_clicked_raw:
+                    st.session_state.last_clicked_raw = clicked
+                    st.session_state.delivery_coords = clicked
+                    st.session_state.prediction_result = None
+                    st.session_state.explanation_result = None
+                    st.rerun()
+
+            foot_info, foot_rand, foot_clear = st.columns(
+                [2.6, 0.95, 0.7], gap="small", vertical_alignment="center"
             )
+            with foot_info:
+                origin = f"{selected_restaurant.lat:.4f}, {selected_restaurant.lon:.4f}"
+                if st.session_state.delivery_coords is not None:
+                    d_lat, d_lon = st.session_state.delivery_coords
+                    dropoff = f"{d_lat:.4f}, {d_lon:.4f}"
+                else:
+                    dropoff = "not set"
+                st.markdown(
+                    f"""
+                    <div class="coord-bar">
+                        <span><b>{selected_restaurant.name}</b> ({selected_restaurant.area}) &middot; {selected_restaurant.cuisine}</span>
+                        <span><b>Origin</b> {origin}</span>
+                        <span><b>Drop-off</b> {dropoff}</span>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with foot_rand:
+                random_clicked = ui.button(
+                    "Random Pin",
+                    variant="outline",
+                    size="sm",
+                    key="btn_random_pin",
+                    width="stretch",
+                )
+            with foot_clear:
+                clear_clicked = ui.button(
+                    "Clear",
+                    variant="ghost",
+                    size="sm",
+                    disabled=st.session_state.delivery_coords is None,
+                    key="btn_clear_pin",
+                    width="stretch",
+                )
 
     if random_clicked:
         st.session_state.delivery_coords = random_dropoff_near(
             selected_restaurant.lat, selected_restaurant.lon
         )
         st.session_state.last_clicked_raw = None
-        st.session_state.prediction_result = None
-        st.session_state.explanation_result = None
-        st.session_state.prediction_signature = None
+        clear_prediction()
         st.session_state.map_nonce += 1
         st.rerun()
 
     if clear_clicked:
         st.session_state.delivery_coords = None
         st.session_state.last_clicked_raw = None
-        st.session_state.prediction_result = None
-        st.session_state.explanation_result = None
-        st.session_state.prediction_signature = None
+        clear_prediction()
         st.session_state.map_nonce += 1
         st.rerun()
+
+    # ==================================================================
+    # RIGHT: Result card (ETA + CTA) above the tabbed parameter card
+    # ==================================================================
+    with col_side:
+        with st.container(border=True):
+            eta_slot = st.container()
+            predict_clicked = ui.button(
+                "Predict & Explain",
+                variant="default",
+                size="default",
+                key="btn_predict",
+                width="stretch",
+            )
+            alert_slot = st.container()
+
+        with st.container(border=True):
+            st.markdown(
+                """
+                <div class="card-title">Conditions</div>
+                """,
+                unsafe_allow_html=True,
+            )
+            param_tab = ui.tabs(
+                options=["Order", "Rider & Time"],
+                value="Order",
+                key="param_tabs",
+                width="stretch",
+            )
+            if param_tab == "Order":
+                render_order_controls(selected_restaurant)
+            else:
+                render_rider_controls()
 
     # Snapshot all active inputs so stale predictions are cleared whenever any control changes
     current_signature = (
@@ -687,288 +1102,19 @@ def main() -> None:
         st.session_state.prediction_signature is not None
         and st.session_state.prediction_signature != current_signature
     ):
-        st.session_state.prediction_result = None
-        st.session_state.explanation_result = None
-        st.session_state.prediction_signature = None
+        clear_prediction()
         was_stale = True
 
     error_msg: str | None = None
     if predict_clicked:
         if st.session_state.delivery_coords is None:
-            error_msg = "Click anywhere on the map (or press Random Pin) to choose a delivery location first."
+            error_msg = "Set a drop-off pin first."
         else:
             d_lat, d_lon = st.session_state.delivery_coords
             try:
-                with st.spinner("Computing prediction, SHAP, and LIME explanations..."):
-                    res = predictor.predict(
-                        age=st.session_state.in_age,
-                        ratings=st.session_state.in_ratings,
-                        weather=st.session_state.in_weather,
-                        traffic=st.session_state.in_traffic,
-                        vehicle_condition=st.session_state.in_vehicle_cond,
-                        type_of_order=st.session_state.in_order_type,
-                        type_of_vehicle=st.session_state.in_vehicle,
-                        multiple_deliveries=st.session_state.in_multiple,
-                        festival="yes" if st.session_state.in_festival else "no",
-                        city_type=st.session_state.in_city_type,
-                        city_name=selected_restaurant.city_code,
-                        order_date=st.session_state.in_order_date,
-                        order_time=time(st.session_state.in_order_hour, 0),
-                        pickup_time_minutes=st.session_state.in_pickup_min,
-                        restaurant_lat=selected_restaurant.lat,
-                        restaurant_lon=selected_restaurant.lon,
-                        delivery_lat=d_lat,
-                        delivery_lon=d_lon,
-                    )
-                    exp = explainer.explain(res.raw_features_df, num_samples=2000, random_state=42)
-
-                st.session_state.prediction_result = res
-                st.session_state.explanation_result = exp
-                st.session_state.prediction_signature = current_signature
-                st.session_state.prediction_context = {
-                    "restaurant_name": selected_restaurant.name,
-                    "city_label": selected_restaurant.city_label,
-                }
-                was_stale = False
-                st.toast(f"Predicted delivery time: {res.predicted_minutes:.1f} min")
-            except ValueError as exc:
-                error_msg = str(exc)
-
-    ui.separator(key="main_sep")
-
-    # ------------------------------------------------------------------
-    # ROW 1: 4-Column KPI Strip
-    # ------------------------------------------------------------------
-    result = st.session_state.prediction_result
-    exp_result: CombinedExplanation | None = st.session_state.explanation_result
-
-    live_dist: float | None = None
-    if st.session_state.delivery_coords is not None:
-        live_dist = haversine_km(
-            selected_restaurant.lat,
-            selected_restaurant.lon,
-            st.session_state.delivery_coords[0],
-            st.session_state.delivery_coords[1],
-        )
-
-    day_name = st.session_state.in_order_date.strftime("%A")
-    wknd_label = "Weekend" if day_name in {"Saturday", "Sunday"} else "Weekday"
-    tod_label = derive_time_of_day(st.session_state.in_order_hour).replace("_", " ").title()
-
-    k1, k2, k3, k4 = st.columns(4, gap="medium")
-    with k1:
-        if result is not None:
-            ui.metric_card(
-                label="Predicted ETA",
-                value=f"{result.predicted_minutes:.1f} min",
-                delta=f"{result.eta_low_min:.1f} to {result.eta_high_min:.1f} min",
-                description="Typical error (+/- MAE)",
-                variant="dashboard",
-                size="sm",
-                key="kpi_eta",
-                width="stretch",
-            )
-        elif live_dist is not None:
-            ui.metric_card(
-                label="Predicted ETA",
-                value="Ready",
-                delta="Inputs updated" if was_stale else "Pin set",
-                description="Click Predict & Explain above",
-                variant="dashboard",
-                size="sm",
-                key="kpi_eta",
-                width="stretch",
-            )
-        else:
-            ui.metric_card(
-                label="Predicted ETA",
-                value="Pending",
-                delta="No pin",
-                description="Click map or Random Pin",
-                variant="dashboard",
-                size="sm",
-                key="kpi_eta",
-                width="stretch",
-            )
-
-    with k2:
-        ui.metric_card(
-            label="Route Distance",
-            value=f"{live_dist:.2f} km" if live_dist is not None else "Not set",
-            delta=selected_restaurant.city_label,
-            description=selected_restaurant.name,
-            variant="dashboard",
-            size="sm",
-            key="kpi_distance",
-            width="stretch",
-        )
-
-    with k3:
-        if exp_result is not None:
-            ui.metric_card(
-                label="Top-3 Agreement",
-                value=f"{len(exp_result.agreement.shared_top3)} / 3 ({exp_result.agreement.top3_agreement * 100:.0f}%)",
-                delta=f"LIME R2 {exp_result.lime.local_fidelity_r2:.2f}",
-                description="SHAP vs. LIME overlap",
-                variant="dashboard",
-                size="sm",
-                key="kpi_agree",
-                width="stretch",
-            )
-        else:
-            ui.metric_card(
-                label="Order Window",
-                value=tod_label,
-                delta=f"{st.session_state.in_order_hour:02d}:00",
-                description=f"{day_name} ({wknd_label})",
-                variant="dashboard",
-                size="sm",
-                key="kpi_agree",
-                width="stretch",
-            )
-
-    with k4:
-        ui.metric_card(
-            label=f"Tuned {predictor.selected_model_name}",
-            value=f"{predictor.test_mae:.2f} min",
-            delta=f"R2 {predictor.test_r2:.3f}",
-            description=f"Held-out MAE ({len(predictor.raw_features)} features)",
-            variant="dashboard",
-            size="sm",
-            key="kpi_model",
-            width="stretch",
-        )
-
-    if error_msg is not None:
-        ui.alert(
-            title="Invalid input",
-            description=error_msg,
-            variant="destructive",
-            key="alert_err",
-            width="stretch",
-        )
-    elif result is not None and result.warnings:
-        for idx, warn_text in enumerate(result.warnings):
-            ui.alert(
-                title="Input range notice",
-                description=warn_text,
-                variant="default",
-                key=f"alert_warn_{idx}",
-                width="stretch",
-            )
-
-    # ------------------------------------------------------------------
-    # ROW 2: Map Card (Left) + Order Inspector Card (Right)
-    # ------------------------------------------------------------------
-    grid_map, grid_inspect = st.columns([1.3, 1.0], gap="medium")
-
-    with grid_map:
-        with st.container(border=True):
-            st.markdown(
-                f"""
-                <div class="card-header-title">Delivery Route Map</div>
-                <div class="card-header-desc">
-                    {selected_restaurant.name} ({selected_restaurant.area}, {selected_restaurant.city_label}) &middot;
-                    {selected_restaurant.cuisine}. Click anywhere on the map to drop the delivery pin.
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            delivery_map = build_delivery_map(
-                restaurant=selected_restaurant,
-                delivery_coords=st.session_state.delivery_coords,
-            )
-
-            map_state = st_folium(
-                delivery_map,
-                height=385,
-                use_container_width=True,
-                returned_objects=["last_clicked"],
-                key=f"map_{selected_restaurant.id}_{st.session_state.map_nonce}",
-            )
-
-            if map_state and map_state.get("last_clicked"):
-                clicked = (
-                    round(float(map_state["last_clicked"]["lat"]), 6),
-                    round(float(map_state["last_clicked"]["lng"]), 6),
-                )
-                if clicked != st.session_state.last_clicked_raw:
-                    st.session_state.last_clicked_raw = clicked
-                    st.session_state.delivery_coords = clicked
-                    st.session_state.prediction_result = None
-                    st.session_state.explanation_result = None
-                    st.rerun()
-
-            if st.session_state.delivery_coords is not None:
-                d_lat, d_lon = st.session_state.delivery_coords
-                st.markdown(
-                    f"""
-                    <div class="coord-bar">
-                        <span><b>Origin:</b> {selected_restaurant.lat:.4f}, {selected_restaurant.lon:.4f}</span>
-                        <span><b>Drop-off:</b> {d_lat:.4f}, {d_lon:.4f}</span>
-                        <span><b>Haversine:</b> {live_dist:.2f} km</span>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown(
-                    f"""
-                    <div class="coord-bar">
-                        <span><b>Origin:</b> {selected_restaurant.lat:.4f}, {selected_restaurant.lon:.4f}</span>
-                        <span>No delivery pin selected yet</span>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-    with grid_inspect:
-        with st.container(border=True):
-            st.markdown(
-                """
-                <div class="card-header-title">Order Inspector</div>
-                <div class="card-header-desc">Live summary of parameters and the 18 engineered model inputs.</div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            inspect_tab = ui.tabs(
-                options=["Summary", "18 Model Features"],
-                value="Summary",
-                key="inspect_tabs",
-                width="stretch",
-            )
-
-            if inspect_tab == "Summary":
-                summary_rows = [
-                    {"Field": "City", "Value": f"{selected_restaurant.city_label} ({selected_restaurant.city_code})"},
-                    {"Field": "Restaurant", "Value": selected_restaurant.name},
-                    {"Field": "Weather", "Value": WEATHER_LABELS[st.session_state.in_weather]},
-                    {"Field": "Traffic", "Value": TRAFFIC_LABELS[st.session_state.in_traffic]},
-                    {"Field": "City Area", "Value": CITY_TYPE_LABELS[st.session_state.in_city_type]},
-                    {"Field": "Order", "Value": f"{ORDER_LABELS[st.session_state.in_order_type]} ({st.session_state.in_multiple} batched)"},
-                    {"Field": "Festival", "Value": "Yes" if st.session_state.in_festival else "No"},
-                    {"Field": "Schedule", "Value": f"{st.session_state.in_order_date.isoformat()} at {st.session_state.in_order_hour:02d}:00"},
-                    {"Field": "Prep Time", "Value": f"{st.session_state.in_pickup_min} min"},
-                    {"Field": "Rider", "Value": f"Age {st.session_state.in_age}, {st.session_state.in_ratings:.1f} rating"},
-                    {"Field": "Vehicle", "Value": f"{VEHICLE_LABELS[st.session_state.in_vehicle]} ({VEHICLE_COND_LABELS[st.session_state.in_vehicle_cond]})"},
-                ]
-                ui.table(
-                    summary_rows,
-                    columns=[
-                        ui.TableColumn("Field", "Parameter"),
-                        ui.TableColumn("Value", "Value", align="right"),
-                    ],
-                    max_height=350,
-                    key="summary_table",
-                    width="stretch",
-                )
-            else:
-                if st.session_state.delivery_coords is not None:
-                    d_lat, d_lon = st.session_state.delivery_coords
-                    try:
-                        raw_df, _, _ = predictor.build_feature_row(
+                with eta_slot:
+                    with st.spinner("Predicting..."):
+                        res = predictor.predict(
                             age=st.session_state.in_age,
                             ratings=st.session_state.in_ratings,
                             weather=st.session_state.in_weather,
@@ -988,191 +1134,105 @@ def main() -> None:
                             delivery_lat=d_lat,
                             delivery_lon=d_lon,
                         )
-                        feat_rows = [
-                            {
-                                "Feature": col,
-                                "Value": f"{raw_df.iloc[0][col]:.2f}"
-                                if isinstance(raw_df.iloc[0][col], float)
-                                else str(raw_df.iloc[0][col]),
-                            }
-                            for col in raw_df.columns
-                        ]
-                        ui.table(
-                            feat_rows,
-                            columns=[
-                                ui.TableColumn("Feature", "Feature"),
-                                ui.TableColumn("Value", "Model Input", align="right"),
-                            ],
-                            max_height=350,
-                            key="features_table",
-                            width="stretch",
-                        )
-                    except ValueError as exc:
-                        ui.alert(
-                            title="Out-of-range location",
-                            description=str(exc),
-                            variant="destructive",
-                            key="features_invalid_alert",
-                            width="stretch",
-                        )
-                else:
-                    ui.alert(
-                        title="Drop-off pin needed",
-                        description="Click a point on the map or press Random Pin to compute distance and inspect all 18 model input features.",
-                        variant="default",
-                        key="features_wait_alert",
-                        width="stretch",
-                    )
+                        exp = explainer.explain(res.raw_features_df, num_samples=2000, random_state=42)
+
+                st.session_state.prediction_result = res
+                st.session_state.explanation_result = exp
+                st.session_state.prediction_signature = current_signature
+                st.session_state.prediction_context = {
+                    "restaurant_name": selected_restaurant.name,
+                    "city_label": selected_restaurant.city_label,
+                }
+                was_stale = False
+                st.toast(f"Predicted delivery time: {res.predicted_minutes:.1f} min")
+            except ValueError as exc:
+                error_msg = str(exc)
+
+    result = st.session_state.prediction_result
+    exp_result: CombinedExplanation | None = st.session_state.explanation_result
+
+    live_dist: float | None = None
+    if st.session_state.delivery_coords is not None:
+        live_dist = haversine_km(
+            selected_restaurant.lat,
+            selected_restaurant.lon,
+            st.session_state.delivery_coords[0],
+            st.session_state.delivery_coords[1],
+        )
+
+    day_name = st.session_state.in_order_date.strftime("%A")
+    wknd_label = "Weekend" if day_name in {"Saturday", "Sunday"} else "Weekday"
+    tod_label = derive_time_of_day(st.session_state.in_order_hour).replace("_", " ").title()
 
     # ------------------------------------------------------------------
-    # ROW 3: Local Explainability Panel (Strictly Section 2 of PDF)
+    # Fill the ETA card now that the prediction state is final
     # ------------------------------------------------------------------
+    if result is not None:
+        eta_html = (
+            f'<div class="eta-value">{result.predicted_minutes:.1f}<span>min</span></div>'
+            f'<div class="eta-hint"><b>{result.eta_low_min:.1f}</b> to '
+            f"<b>{result.eta_high_min:.1f}</b> min</div>"
+        )
+    elif live_dist is not None:
+        hint = '<div class="eta-hint">Inputs changed</div>' if was_stale else ""
+        eta_html = f'<div class="eta-value muted">Ready</div>{hint}'
+    else:
+        eta_html = '<div class="eta-value muted">No pin</div>'
+
     if exp_result is not None:
-        with st.container(border=True):
-            st.markdown(
-                """
-                <div class="card-header-title">Local Model Explanations (SHAP & LIME)</div>
-                <div class="card-header-desc">
-                    Both methods explain the exact same raw XGBoost prediction (minutes) mapped back to the 18 original input features.
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        third_label = "SHAP vs LIME Top-3"
+        third_value = f"{len(exp_result.agreement.shared_top3)} of 3 shared"
+    else:
+        third_label = "Order window"
+        third_value = f"{tod_label}, {st.session_state.in_order_hour:02d}:00"
 
-            xai_tab = ui.tabs(
-                options=["SHAP & LIME Plots", "Agreement & Plain-Language Summary"],
-                value="SHAP & LIME Plots",
-                key="xai_tabs",
+    with eta_slot:
+        st.markdown(
+            f"""
+            <div class="eta-label">ETA</div>
+            {eta_html}
+            <div class="stat-grid">
+                <div><span>Distance</span><b>{f"{live_dist:.2f} km" if live_dist is not None else "Not set"}</b></div>
+                <div><span>Day</span><b>{day_name[:3]} ({wknd_label})</b></div>
+                <div><span>{third_label}</span><b>{third_value}</b></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with alert_slot:
+        if error_msg is not None:
+            ui.alert(
+                title="Invalid input",
+                description=error_msg,
+                variant="destructive",
+                key="alert_err",
                 width="stretch",
             )
+        elif result is not None and result.warnings:
+            for idx, warn_text in enumerate(result.warnings):
+                ui.alert(
+                    title="Range notice",
+                    description=warn_text,
+                    variant="default",
+                    key=f"alert_warn_{idx}",
+                    width="stretch",
+                )
 
-            if xai_tab == "SHAP & LIME Plots":
-                c_shap, c_lime = st.columns(2, gap="medium")
-
-                with c_shap:
-                    shap_fig = plot_attribution_chart(
-                        exp_result.shap.feature_attributions,
-                        title="SHAP Feature Contributions (TreeSHAP)",
-                        xlabel="Impact on predicted delivery time (minutes)",
-                        top_k=8,
-                    )
-                    st.pyplot(shap_fig, width="stretch")
-                    plt.close(shap_fig)
-
-                    shap_diag_rows = [
-                        {"Metric": "Output Scale", "Value": exp_result.shap.output_scale},
-                        {"Metric": "SHAP Baseline (Expected Value)", "Value": f"{exp_result.shap.expected_value:.4f} min"},
-                        {"Metric": "Reconstructed Model Output", "Value": f"{exp_result.shap.reconstructed_output:.4f} min"},
-                        {"Metric": "Absolute Reconstruction Error", "Value": f"{exp_result.shap.abs_reconstruction_error:.2e} min"},
-                    ]
-                    ui.table(
-                        shap_diag_rows,
-                        columns=[
-                            ui.TableColumn("Metric", "SHAP Diagnostic"),
-                            ui.TableColumn("Value", "Value", align="right"),
-                        ],
-                        key="shap_diag_table",
-                        width="stretch",
-                    )
-
-                with c_lime:
-                    lime_fig = plot_attribution_chart(
-                        exp_result.lime.feature_attributions,
-                        title="LIME Local Surrogate Weights (Tabular)",
-                        xlabel="Local linear weight (minutes)",
-                        top_k=8,
-                        rule_labels=exp_result.lime.feature_rules,
-                    )
-                    st.pyplot(lime_fig, width="stretch")
-                    plt.close(lime_fig)
-
-                    lime_diag_rows = [
-                        {"Metric": "Output Scale", "Value": exp_result.shap.output_scale},
-                        {"Metric": "Local Weighted Fidelity (R2)", "Value": f"{exp_result.lime.local_fidelity_r2:.4f}"},
-                        {"Metric": "Black-Box Model Prediction", "Value": f"{exp_result.lime.black_box_prediction:.4f} min"},
-                        {"Metric": "Local Surrogate Prediction", "Value": f"{exp_result.lime.local_surrogate_prediction:.4f} min"},
-                    ]
-                    ui.table(
-                        lime_diag_rows,
-                        columns=[
-                            ui.TableColumn("Metric", "LIME Diagnostic"),
-                            ui.TableColumn("Value", "Value", align="right"),
-                        ],
-                        key="lime_diag_table",
-                        width="stretch",
-                    )
-
-            else:
-                agr = exp_result.agreement
-                col_agr, col_plain = st.columns([1.15, 1.0], gap="medium")
-
-                with col_agr:
-                    m_a1, m_a2 = st.columns(2, gap="small")
-                    with m_a1:
-                        ui.metric_card(
-                            label="Top-3 Feature Agreement",
-                            value=f"{agr.top3_agreement:.2f}",
-                            delta=f"{len(agr.shared_top3)} of 3 shared",
-                            description="Shared Top-3 features / 3",
-                            variant="dashboard",
-                            size="sm",
-                            key="xai_top3_card",
-                            width="stretch",
-                        )
-                    with m_a2:
-                        if agr.directional_agreement is not None:
-                            dir_val = f"{agr.directional_agreement * 100:.0f}%"
-                            dir_delta = f"{agr.same_direction_count} of {len(agr.shared_top3)} same sign"
-                        else:
-                            dir_val = "N/A"
-                            dir_delta = "0 shared features"
-                        ui.metric_card(
-                            label="Directional Agreement",
-                            value=dir_val,
-                            delta=dir_delta,
-                            description="Sign match among shared Top-3",
-                            variant="dashboard",
-                            size="sm",
-                            key="xai_dir_card",
-                            width="stretch",
-                        )
-
-                    comp_rows = []
-                    for rank_idx in range(3):
-                        s_feat = agr.shap_top3[rank_idx]
-                        l_feat = agr.lime_top3[rank_idx]
-                        s_val = exp_result.shap.feature_attributions[s_feat]
-                        l_val = exp_result.lime.feature_attributions[l_feat]
-                        comp_rows.append(
-                            {
-                                "Rank": f"#{rank_idx + 1}",
-                                "SHAP": f"{FEATURE_DISPLAY_NAMES.get(s_feat, s_feat)} ({s_val:+.2f})",
-                                "LIME": f"{FEATURE_DISPLAY_NAMES.get(l_feat, l_feat)} ({l_val:+.2f})",
-                            }
-                        )
-                    ui.table(
-                        comp_rows,
-                        columns=[
-                            ui.TableColumn("Rank", "Rank"),
-                            ui.TableColumn("SHAP", "SHAP Top-3 (min)"),
-                            ui.TableColumn("LIME", "LIME Top-3 (min)"),
-                        ],
-                        key="top3_comp_table",
-                        width="stretch",
-                    )
-
-                with col_plain:
-                    st.markdown(
-                        f'<div class="plain-box"><b>Plain-Language Interpretation</b><br><br>{exp_result.plain_language_summary}</div>',
-                        unsafe_allow_html=True,
-                    )
-                    ui.alert(
-                        title="Limitations of Local Explanations",
-                        description=exp_result.limitations_note,
-                        variant="default",
-                        key="xai_limitations_alert",
-                        width="stretch",
-                    )
+    # ==================================================================
+    # BOTTOM: Section 2 explainability once a prediction exists
+    # ==================================================================
+    if exp_result is not None:
+        render_explanations(exp_result)
+    else:
+        st.markdown(
+            """
+            <div class="empty-state">
+                SHAP and LIME appear here after a prediction.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 if __name__ == "__main__":
