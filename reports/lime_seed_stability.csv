@@ -1,0 +1,6 @@
+seed,black_box_pred,lime_surrogate_pred,lime_fidelity_r2,top1,top2,top3,top5,top1_weight,top2_weight,top3_weight
+11,32.9555,33.4599,0.3199,traffic,vehicle_condition,age,"traffic, vehicle_condition, age, weather, ratings",4.3125,4.0675,3.4553
+22,32.9555,32.7136,0.2951,festival,vehicle_condition,traffic,"festival, vehicle_condition, traffic, weather, age",-8.237,4.1621,3.8071
+33,32.9555,31.3369,0.3077,festival,traffic,vehicle_condition,"festival, traffic, vehicle_condition, age, weather",-4.8065,3.9021,3.835
+44,32.9555,32.445,0.3038,festival,vehicle_condition,traffic,"festival, vehicle_condition, traffic, weather, age",-6.2596,4.2272,3.7427
+55,32.9555,33.7705,0.3161,vehicle_condition,festival,traffic,"vehicle_condition, festival, traffic, weather, age",4.2605,-4.0559,3.9644

@@ -1,0 +1,437 @@
+{
+  "summary_statistics": {
+    "n_test_observations": 30,
+    "sample_seed": 42,
+    "lime_num_samples": 2000,
+    "lime_fidelity_r2": {
+      "count": 30,
+      "mean": 0.3126033333333333,
+      "median": 0.29545,
+      "std": 0.1063769633060759,
+      "min": 0.1443,
+      "max": 0.5083
+    },
+    "shap_abs_reconstruction_error": {
+      "count": 30,
+      "mean": 1.0894308070419357e-05,
+      "median": 8.979463018476963e-06,
+      "std": 7.111350397391754e-06,
+      "min": 1.83896190719679e-07,
+      "max": 2.7754955226555467e-05
+    },
+    "top3_feature_agreement": {
+      "count": 30,
+      "mean": 0.47777999999999987,
+      "median": 0.5,
+      "std": 0.2052053498327955,
+      "min": 0.0,
+      "max": 0.6667
+    },
+    "directional_agreement_shared_top3": {
+      "count": 28,
+      "mean": 1.0,
+      "median": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    }
+  },
+  "representative_cases": {
+    "case_1_high_fidelity_strong_agreement": {
+      "sample_num": 22,
+      "test_index": 1568,
+      "actual_minutes": 54.0,
+      "inputs": {
+        "age": 31.0,
+        "ratings": 4.1,
+        "weather": "sandstorms",
+        "traffic": "jam",
+        "vehicle_condition": 0,
+        "type_of_order": "meal",
+        "type_of_vehicle": "motorcycle",
+        "multiple_deliveries": 2.0,
+        "festival": "no",
+        "city_type": "metropolitian",
+        "city_name": "BHP",
+        "order_month": 2,
+        "order_day_of_week": "wednesday",
+        "is_weekend": 0,
+        "pickup_time_minutes": 15.0,
+        "order_time_hour": 20.0,
+        "order_time_of_day": "evening",
+        "distance": 19.625087985436743
+      },
+      "black_box_pred": 43.5267,
+      "lime_surrogate_pred": 50.4097,
+      "lime_fidelity_r2": 0.4996,
+      "shap_expected_value": 26.5541,
+      "shap_reconstructed": 43.5266,
+      "shap_abs_error": 1.4987628674134612e-05,
+      "shap_top3": [
+        "multiple_deliveries",
+        "ratings",
+        "traffic"
+      ],
+      "lime_top3": [
+        "ratings",
+        "multiple_deliveries",
+        "vehicle_condition"
+      ],
+      "shared_top3": [
+        "multiple_deliveries",
+        "ratings"
+      ],
+      "top3_agreement": 0.6667,
+      "directional_agreement": 1.0,
+      "shap_top5": [
+        {
+          "feature": "multiple_deliveries",
+          "attribution": 4.476
+        },
+        {
+          "feature": "ratings",
+          "attribution": 2.7538
+        },
+        {
+          "feature": "traffic",
+          "attribution": 2.6826
+        },
+        {
+          "feature": "vehicle_condition",
+          "attribution": 2.4811
+        },
+        {
+          "feature": "distance",
+          "attribution": 2.2697
+        }
+      ],
+      "lime_top5": [
+        {
+          "feature": "ratings",
+          "attribution": 7.6519
+        },
+        {
+          "feature": "multiple_deliveries",
+          "attribution": 5.3611
+        },
+        {
+          "feature": "vehicle_condition",
+          "attribution": 4.4699
+        },
+        {
+          "feature": "festival",
+          "attribution": -4.4566
+        },
+        {
+          "feature": "traffic",
+          "attribution": 3.6352
+        }
+      ],
+      "plain_language_summary": "The model predicts a delivery time of 43.5 minutes, which is 17.0 minutes slower than the typical average of 26.6 minutes. The main drivers for this order were: Batched Deliveries (2) increased the estimate by 4.5 min; Rider Rating (4.1) increased the estimate by 2.8 min; Road Traffic Density (Jam) increased the estimate by 2.7 min. SHAP and LIME agreed on 2 of the top 3 factors (Batched Deliveries, Rider Rating)."
+    },
+    "case_2_low_lime_fidelity": {
+      "sample_num": 24,
+      "test_index": 4113,
+      "actual_minutes": 29.0,
+      "inputs": {
+        "age": 25.0,
+        "ratings": 4.9,
+        "weather": "sandstorms",
+        "traffic": "medium",
+        "vehicle_condition": 1,
+        "type_of_order": "buffet",
+        "type_of_vehicle": "scooter",
+        "multiple_deliveries": 1.0,
+        "festival": "no",
+        "city_type": "metropolitian",
+        "city_name": "AURG",
+        "order_month": 2,
+        "order_day_of_week": "friday",
+        "is_weekend": 0,
+        "pickup_time_minutes": 5.0,
+        "order_time_hour": 17.0,
+        "order_time_of_day": "afternoon",
+        "distance": 7.631504867081062
+      },
+      "black_box_pred": 24.1603,
+      "lime_surrogate_pred": 19.2906,
+      "lime_fidelity_r2": 0.1443,
+      "shap_expected_value": 26.5541,
+      "shap_reconstructed": 24.1603,
+      "shap_abs_error": 5.4156407713890076e-06,
+      "shap_top3": [
+        "age",
+        "weather",
+        "ratings"
+      ],
+      "lime_top3": [
+        "festival",
+        "age",
+        "distance"
+      ],
+      "shared_top3": [
+        "age"
+      ],
+      "top3_agreement": 0.3333,
+      "directional_agreement": 1.0,
+      "shap_top5": [
+        {
+          "feature": "age",
+          "attribution": -2.0893
+        },
+        {
+          "feature": "weather",
+          "attribution": 1.7539
+        },
+        {
+          "feature": "ratings",
+          "attribution": -1.739
+        },
+        {
+          "feature": "distance",
+          "attribution": -1.3086
+        },
+        {
+          "feature": "traffic",
+          "attribution": 1.2877
+        }
+      ],
+      "lime_top5": [
+        {
+          "feature": "festival",
+          "attribution": -4.9394
+        },
+        {
+          "feature": "age",
+          "attribution": -3.1236
+        },
+        {
+          "feature": "distance",
+          "attribution": -2.9567
+        },
+        {
+          "feature": "ratings",
+          "attribution": -2.7702
+        },
+        {
+          "feature": "vehicle_condition",
+          "attribution": -2.1103
+        }
+      ],
+      "plain_language_summary": "The model predicts a delivery time of 24.2 minutes, which is 2.4 minutes faster than the typical average of 26.6 minutes. The main drivers for this order were: Rider Age (25 yrs) reduced the estimate by 2.1 min; Weather Conditions (Sandstorms) increased the estimate by 1.8 min; Rider Rating (4.9) reduced the estimate by 1.7 min. SHAP and LIME agreed on 1 of the top 3 factors (Rider Age)."
+    },
+    "case_3_substantial_disagreement": {
+      "sample_num": 8,
+      "test_index": 2576,
+      "actual_minutes": 23.0,
+      "inputs": {
+        "age": 34.0,
+        "ratings": 4.8,
+        "weather": "sunny",
+        "traffic": "low",
+        "vehicle_condition": 2,
+        "type_of_order": "meal",
+        "type_of_vehicle": "electric_scooter",
+        "multiple_deliveries": 1.0,
+        "festival": "no",
+        "city_type": "urban",
+        "city_name": "PUNE",
+        "order_month": 3,
+        "order_day_of_week": "friday",
+        "is_weekend": 0,
+        "pickup_time_minutes": 15.0,
+        "order_time_hour": 23.0,
+        "order_time_of_day": "night",
+        "distance": 12.25659774869038
+      },
+      "black_box_pred": 22.8099,
+      "lime_surrogate_pred": 22.067,
+      "lime_fidelity_r2": 0.3127,
+      "shap_expected_value": 26.5541,
+      "shap_reconstructed": 22.8099,
+      "shap_abs_error": 4.65253833681345e-06,
+      "shap_top3": [
+        "distance",
+        "weather",
+        "ratings"
+      ],
+      "lime_top3": [
+        "festival",
+        "traffic",
+        "age"
+      ],
+      "shared_top3": [],
+      "top3_agreement": 0.0,
+      "directional_agreement": null,
+      "shap_top5": [
+        {
+          "feature": "distance",
+          "attribution": 3.1704
+        },
+        {
+          "feature": "weather",
+          "attribution": -2.1292
+        },
+        {
+          "feature": "ratings",
+          "attribution": -1.9244
+        },
+        {
+          "feature": "traffic",
+          "attribution": -1.7999
+        },
+        {
+          "feature": "vehicle_condition",
+          "attribution": -1.1587
+        }
+      ],
+      "lime_top5": [
+        {
+          "feature": "festival",
+          "attribution": -6.1537
+        },
+        {
+          "feature": "traffic",
+          "attribution": -5.0558
+        },
+        {
+          "feature": "age",
+          "attribution": 3.9244
+        },
+        {
+          "feature": "weather",
+          "attribution": -3.6223
+        },
+        {
+          "feature": "ratings",
+          "attribution": -3.0478
+        }
+      ],
+      "plain_language_summary": "The model predicts a delivery time of 22.8 minutes, which is 3.7 minutes faster than the typical average of 26.6 minutes. The main drivers for this order were: Delivery Distance (km) (12.26 km) increased the estimate by 3.2 min; Weather Conditions (Sunny) reduced the estimate by 2.1 min; Rider Rating (4.8) reduced the estimate by 1.9 min. SHAP and LIME ranked different top 3 factors for this specific order, so interpret the ranking with extra caution."
+    }
+  },
+  "seed_stability_check": {
+    "test_index": 5327,
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "black_box_pred": 32.9555,
+    "shap_top3_reference": [
+      "weather",
+      "vehicle_condition",
+      "age"
+    ],
+    "mean_pairwise_top3_overlap": 0.8667,
+    "min_pairwise_top3_overlap": 0.6667,
+    "exact_top3_order_matches_with_first_seed": "1/5",
+    "top_features_weight_stability": [
+      {
+        "feature": "festival",
+        "mean_weight": -5.1904,
+        "std_weight": 1.9291,
+        "top3_appearances_out_of_5": 4
+      },
+      {
+        "feature": "vehicle_condition",
+        "mean_weight": 4.1105,
+        "std_weight": 0.1527,
+        "top3_appearances_out_of_5": 5
+      },
+      {
+        "feature": "traffic",
+        "mean_weight": 3.9457,
+        "std_weight": 0.1986,
+        "top3_appearances_out_of_5": 5
+      },
+      {
+        "feature": "weather",
+        "mean_weight": -3.4203,
+        "std_weight": 0.2683,
+        "top3_appearances_out_of_5": 0
+      },
+      {
+        "feature": "age",
+        "mean_weight": 3.3408,
+        "std_weight": 0.1536,
+        "top3_appearances_out_of_5": 1
+      },
+      {
+        "feature": "ratings",
+        "mean_weight": -3.0867,
+        "std_weight": 0.1792,
+        "top3_appearances_out_of_5": 0
+      }
+    ],
+    "per_seed_runs": [
+      {
+        "seed": 11,
+        "black_box_pred": 32.9555,
+        "lime_surrogate_pred": 33.4599,
+        "lime_fidelity_r2": 0.3199,
+        "top1": "traffic",
+        "top2": "vehicle_condition",
+        "top3": "age",
+        "top5": "traffic, vehicle_condition, age, weather, ratings",
+        "top1_weight": 4.3125,
+        "top2_weight": 4.0675,
+        "top3_weight": 3.4553
+      },
+      {
+        "seed": 22,
+        "black_box_pred": 32.9555,
+        "lime_surrogate_pred": 32.7136,
+        "lime_fidelity_r2": 0.2951,
+        "top1": "festival",
+        "top2": "vehicle_condition",
+        "top3": "traffic",
+        "top5": "festival, vehicle_condition, traffic, weather, age",
+        "top1_weight": -8.237,
+        "top2_weight": 4.1621,
+        "top3_weight": 3.8071
+      },
+      {
+        "seed": 33,
+        "black_box_pred": 32.9555,
+        "lime_surrogate_pred": 31.3369,
+        "lime_fidelity_r2": 0.3077,
+        "top1": "festival",
+        "top2": "traffic",
+        "top3": "vehicle_condition",
+        "top5": "festival, traffic, vehicle_condition, age, weather",
+        "top1_weight": -4.8065,
+        "top2_weight": 3.9021,
+        "top3_weight": 3.835
+      },
+      {
+        "seed": 44,
+        "black_box_pred": 32.9555,
+        "lime_surrogate_pred": 32.445,
+        "lime_fidelity_r2": 0.3038,
+        "top1": "festival",
+        "top2": "vehicle_condition",
+        "top3": "traffic",
+        "top5": "festival, vehicle_condition, traffic, weather, age",
+        "top1_weight": -6.2596,
+        "top2_weight": 4.2272,
+        "top3_weight": 3.7427
+      },
+      {
+        "seed": 55,
+        "black_box_pred": 32.9555,
+        "lime_surrogate_pred": 33.7705,
+        "lime_fidelity_r2": 0.3161,
+        "top1": "vehicle_condition",
+        "top2": "festival",
+        "top3": "traffic",
+        "top5": "vehicle_condition, festival, traffic, weather, age",
+        "top1_weight": 4.2605,
+        "top2_weight": -4.0559,
+        "top3_weight": 3.9644
+      }
+    ]
+  }
+}

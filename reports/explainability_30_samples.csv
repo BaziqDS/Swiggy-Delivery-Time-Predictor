@@ -1,0 +1,31 @@
+sample_num,test_index,actual_minutes,black_box_pred,lime_surrogate_pred,lime_fidelity_r2,shap_expected_value,shap_reconstructed,shap_abs_error,shap_top3,lime_top3,shared_top3,shared_count,top3_agreement,same_direction_count,directional_agreement
+1,5327,33.0,32.9555,32.6768,0.3219,26.5541,32.9554,5.024805432185531e-06,"weather, vehicle_condition, age","festival, vehicle_condition, age","vehicle_condition, age",2,0.6667,2,1.0
+2,3616,28.0,24.1122,25.6283,0.2061,26.5541,24.1122,6.4584455685690045e-06,"distance, vehicle_condition, age","vehicle_condition, festival, age","vehicle_condition, age",2,0.6667,2,1.0
+3,457,26.0,22.1935,22.1549,0.1648,26.5541,22.1935,1.6454479919048026e-05,"age, ratings, distance","festival, age, ratings","age, ratings",2,0.6667,2,1.0
+4,9158,36.0,34.7014,37.1123,0.4464,26.5541,34.7014,1.3442477211356163e-06,"ratings, age, traffic","ratings, festival, vehicle_condition",ratings,1,0.3333,1,1.0
+5,321,29.0,31.345,29.9288,0.281,26.5541,31.3449,2.5218701921403408e-05,"vehicle_condition, traffic, age","festival, vehicle_condition, traffic","vehicle_condition, traffic",2,0.6667,2,1.0
+6,3798,31.0,30.8702,28.669,0.2049,26.5541,30.8702,9.777926607057452e-06,"age, vehicle_condition, distance","festival, vehicle_condition, age","age, vehicle_condition",2,0.6667,2,1.0
+7,2088,26.0,27.4302,16.6097,0.2976,26.5541,27.4302,1.83896190719679e-07,"distance, ratings, age","festival, traffic, weather",,0,0.0,0,
+8,2576,23.0,22.8099,22.067,0.3127,26.5541,22.8099,4.65253833681345e-06,"distance, weather, ratings","festival, traffic, age",,0,0.0,0,
+9,7538,15.0,17.6324,22.6944,0.2933,26.5541,17.6324,9.132578270509839e-06,"traffic, distance, age","festival, traffic, age","traffic, age",2,0.6667,2,1.0
+10,637,17.0,22.4057,21.4598,0.1645,26.5541,22.4057,8.15500970929861e-06,"age, traffic, ratings","festival, age, distance",age,1,0.3333,1,1.0
+11,3011,28.0,21.4314,25.5507,0.2083,26.5541,21.4314,8.826347766444087e-06,"age, traffic, ratings","festival, traffic, age","age, traffic",2,0.6667,2,1.0
+12,3353,37.0,36.9297,25.6679,0.4743,26.5541,36.9297,1.7473401385359466e-05,"ratings, distance, traffic","ratings, festival, traffic","ratings, traffic",2,0.6667,2,1.0
+13,7886,22.0,22.5497,24.7246,0.2412,26.5541,22.5497,1.2714212061837316e-05,"distance, vehicle_condition, age","vehicle_condition, festival, ratings",vehicle_condition,1,0.3333,1,1.0
+14,6319,52.0,44.2697,43.593,0.4757,26.5541,44.2697,1.2108925147913396e-05,"ratings, vehicle_condition, traffic","ratings, festival, vehicle_condition","ratings, vehicle_condition",2,0.6667,2,1.0
+15,5003,15.0,18.1563,23.6349,0.3097,26.5541,18.1563,1.7870217561721802e-05,"traffic, distance, age","festival, traffic, age","traffic, age",2,0.6667,2,1.0
+16,3413,39.0,34.8793,33.5957,0.3499,26.5541,34.8793,1.0830553947016597e-05,"ratings, distance, weather","ratings, festival, distance","ratings, distance",2,0.6667,2,1.0
+17,8972,48.0,41.9858,42.2931,0.2479,26.5541,41.9857,2.3815053282305598e-05,"weather, traffic, distance","city_type, festival, traffic",traffic,1,0.3333,1,1.0
+18,5952,22.0,24.7805,34.6525,0.5083,26.5541,24.7805,1.7415150068700314e-05,"vehicle_condition, distance, traffic","ratings, festival, traffic",traffic,1,0.3333,1,1.0
+19,346,33.0,37.9732,38.5981,0.4355,26.5541,37.9732,2.7754955226555467e-05,"multiple_deliveries, ratings, traffic","ratings, multiple_deliveries, vehicle_condition","multiple_deliveries, ratings",2,0.6667,2,1.0
+20,7852,26.0,20.2448,26.0202,0.2214,26.5541,20.2448,7.377835572697222e-06,"age, traffic, weather","festival, traffic, distance",traffic,1,0.3333,1,1.0
+21,7658,24.0,22.9731,25.6333,0.2791,26.5541,22.9731,5.019348463974893e-06,"traffic, age, ratings","festival, traffic, age","traffic, age",2,0.6667,2,1.0
+22,1568,54.0,43.5267,50.4097,0.4996,26.5541,43.5266,1.4987628674134612e-05,"multiple_deliveries, ratings, traffic","ratings, multiple_deliveries, vehicle_condition","multiple_deliveries, ratings",2,0.6667,2,1.0
+23,7922,15.0,14.6872,17.2243,0.27,26.5541,14.6872,6.613670848309994e-06,"traffic, age, ratings","festival, traffic, age","traffic, age",2,0.6667,2,1.0
+24,4113,29.0,24.1603,19.2906,0.1443,26.5541,24.1603,5.4156407713890076e-06,"age, weather, ratings","festival, age, distance",age,1,0.3333,1,1.0
+25,1957,21.0,23.3802,27.0706,0.3501,26.5541,23.3802,1.3473036233335733e-05,"traffic, age, distance","festival, traffic, vehicle_condition",traffic,1,0.3333,1,1.0
+26,3785,36.0,40.6979,39.588,0.4081,26.5541,40.6979,5.421694368124008e-06,"ratings, traffic, distance","ratings, festival, age",ratings,1,0.3333,1,1.0
+27,9160,16.0,15.9432,25.935,0.4622,26.5541,15.9432,7.548063877038658e-06,"traffic, distance, age","ratings, festival, traffic",traffic,1,0.3333,1,1.0
+28,3524,22.0,22.2109,26.6187,0.2206,26.5541,22.2109,3.1601302907802165e-06,"age, traffic, vehicle_condition","festival, traffic, distance",traffic,1,0.3333,1,1.0
+29,8408,33.0,32.973,34.2991,0.3544,26.5541,32.9729,2.011778997257352e-05,"ratings, traffic, distance","ratings, festival, age",ratings,1,0.3333,1,1.0
+30,2886,27.0,27.808,28.1899,0.2243,26.5541,27.808,2.482956915628165e-06,"vehicle_condition, distance, age","vehicle_condition, festival, ratings",vehicle_condition,1,0.3333,1,1.0
