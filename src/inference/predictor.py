@@ -25,7 +25,6 @@ class PredictionResult:
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance in kilometers matching src/data/data_cleaning.py."""
     r_lat1, r_lon1, r_lat2, r_lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
     dlat = r_lat2 - r_lat1
     dlon = r_lon2 - r_lon1
@@ -38,7 +37,6 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def derive_time_of_day(hour: int) -> str:
-    """Map hour (0 to 23) using the exact bin edges from src/data/data_cleaning.py."""
     if hour <= 6:
         return "after_midnight"
     if hour <= 12:
@@ -51,8 +49,6 @@ def derive_time_of_day(hour: int) -> str:
 
 
 class DeliveryTimePredictor:
-    """Standalone inference wrapper around the saved preprocessor and tuned XGBoost model."""
-
     def __init__(self, root_dir: Path | None = None) -> None:
         self.root_dir = root_dir or Path(__file__).resolve().parent.parent.parent
         models_dir = self.root_dir / "models"
@@ -133,7 +129,6 @@ class DeliveryTimePredictor:
             "distance": float(distance_km),
         }
 
-        # Server-side categorical validation against exact training categories
         allowed_cats: dict[str, list[str]] = self.metadata.get("categorical_values", {})
         for col, valid_values in allowed_cats.items():
             if row[col] not in valid_values:
@@ -141,7 +136,6 @@ class DeliveryTimePredictor:
                     f"Invalid value '{row[col]}' for '{col}'. Allowed values: {', '.join(valid_values)}."
                 )
 
-        # Hard range checks on numeric fields
         if not (20.0 <= row["age"] <= 39.0):
             raise ValueError(f"Rider age must be between 20 and 39 (got {row['age']}).")
         if not (2.5 <= row["ratings"] <= 5.0):

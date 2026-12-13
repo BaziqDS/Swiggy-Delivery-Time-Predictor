@@ -33,7 +33,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# shadcn/ui Zinc design tokens: hairline borders, Inter, no gradients, no glow.
 ZINC_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -43,7 +42,6 @@ html, body, [class*="css"], .stMarkdown, button, input {
     color: #09090B;
 }
 
-/* No sidebar anywhere: hide the panel and its expand control. */
 section[data-testid="stSidebar"],
 div[data-testid="stSidebarCollapsedControl"],
 button[data-testid="stExpandSidebarButton"],
@@ -104,30 +102,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     line-height: 1.2;
     color: #09090B;
 }
-.pill-row {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-}
-.pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    border: 1px solid #E4E4E7;
-    border-radius: 999px;
-    padding: 0.2rem 0.7rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #3F3F46;
-    background: #FFFFFF;
-    white-space: nowrap;
-}
-.pill b {
-    color: #09090B;
-    font-weight: 600;
-}
 
-/* Card headers */
 .card-title {
     margin: 0 0 0.5rem 0;
     font-size: 0.95rem;
@@ -136,18 +111,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     letter-spacing: -0.01em;
 }
 
-/* Field label for shadcn controls that only carry an aria label */
-.field-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #09090B;
-    line-height: 1.5;
-    margin: 0.15rem 0 -0.25rem 0;
-    padding-bottom: 0.1rem;
-    white-space: nowrap;
-}
-
-/* High-contrast shadcn Zinc segmented controls */
 div[data-testid="stButtonGroup"] {
     gap: 0.3rem;
 }
@@ -340,7 +303,6 @@ def load_explainer() -> DeliveryExplainer:
 def random_dropoff_near(
     lat: float, lon: float, min_km: float = 2.0, max_km: float = 10.5
 ) -> tuple[float, float]:
-    """Generate a realistic random delivery point within [min_km, max_km] of a restaurant."""
     dist_km = random.uniform(min_km, max_km)
     bearing = random.uniform(0.0, 2.0 * math.pi)
     dlat = (dist_km * math.cos(bearing)) / 111.0
@@ -429,7 +391,6 @@ def plot_attribution_chart(
     top_k: int = 8,
     rule_labels: dict[str, str] | None = None,
 ) -> plt.Figure:
-    """Clean diverging horizontal bar chart matching the shadcn Zinc aesthetic."""
     ranked = sorted(attributions.items(), key=lambda kv: abs(kv[1]), reverse=True)[:top_k]
     ranked = list(reversed(ranked))
 
@@ -514,11 +475,6 @@ def init_state() -> None:
             st.session_state[key] = val
 
 
-def field_label(text: str) -> None:
-    """Visible label above shadcn controls (toggle groups) that only render an aria label."""
-    st.markdown(f'<div class="field-label">{text}</div>', unsafe_allow_html=True)
-
-
 def clear_prediction() -> None:
     st.session_state.prediction_result = None
     st.session_state.explanation_result = None
@@ -526,7 +482,6 @@ def clear_prediction() -> None:
 
 
 def render_order_controls(selected_restaurant: Restaurant) -> None:
-    """Order and environment inputs, laid out as a compact 2-column grid."""
     c1, c2 = st.columns(2, gap="medium")
     with c1:
         w_val = ui.select(
@@ -601,7 +556,6 @@ def render_order_controls(selected_restaurant: Restaurant) -> None:
 
 
 def render_rider_controls() -> None:
-    """Schedule, rider, and vehicle inputs, laid out as a compact 2-column grid."""
     c1, c2 = st.columns(2, gap="medium")
     with c1:
         d_val = ui.date_picker(
@@ -688,72 +642,7 @@ def render_rider_controls() -> None:
         st.session_state.in_vehicle = v_val
 
 
-def render_feature_table(predictor: DeliveryTimePredictor, selected_restaurant: Restaurant) -> None:
-    """Inspectable view of the 18 raw model input features for the current inputs."""
-    if st.session_state.delivery_coords is None:
-        ui.alert(
-            title="No drop-off pin",
-            variant="default",
-            key="features_wait_alert",
-            width="stretch",
-        )
-        return
-
-    d_lat, d_lon = st.session_state.delivery_coords
-    try:
-        raw_df, _, _ = predictor.build_feature_row(
-            age=st.session_state.in_age,
-            ratings=st.session_state.in_ratings,
-            weather=st.session_state.in_weather,
-            traffic=st.session_state.in_traffic,
-            vehicle_condition=st.session_state.in_vehicle_cond,
-            type_of_order=st.session_state.in_order_type,
-            type_of_vehicle=st.session_state.in_vehicle,
-            multiple_deliveries=st.session_state.in_multiple,
-            festival="yes" if st.session_state.in_festival else "no",
-            city_type=st.session_state.in_city_type,
-            city_name=selected_restaurant.city_code,
-            order_date=st.session_state.in_order_date,
-            order_time=time(st.session_state.in_order_hour, 0),
-            pickup_time_minutes=st.session_state.in_pickup_min,
-            restaurant_lat=selected_restaurant.lat,
-            restaurant_lon=selected_restaurant.lon,
-            delivery_lat=d_lat,
-            delivery_lon=d_lon,
-        )
-    except ValueError as exc:
-        ui.alert(
-            title="Out-of-range location",
-            description=str(exc),
-            variant="destructive",
-            key="features_invalid_alert",
-            width="stretch",
-        )
-        return
-
-    feat_rows = [
-        {
-            "Feature": col,
-            "Value": f"{raw_df.iloc[0][col]:.2f}"
-            if isinstance(raw_df.iloc[0][col], float)
-            else str(raw_df.iloc[0][col]),
-        }
-        for col in raw_df.columns
-    ]
-    ui.table(
-        feat_rows,
-        columns=[
-            ui.TableColumn("Feature", "Feature"),
-            ui.TableColumn("Value", "Model Input", align="right"),
-        ],
-        max_height=300,
-        key="features_table",
-        width="stretch",
-    )
-
-
 def render_explanations(exp_result: CombinedExplanation) -> None:
-    """Section 2 local explainability: SHAP, LIME, agreement, interpretation, limitations."""
     with st.container(border=True):
         st.markdown(
             """
@@ -901,9 +790,6 @@ def main() -> None:
     predictor = load_predictor()
     explainer = load_explainer()
 
-    # ==================================================================
-    # TOP BAR (no sidebar anywhere)
-    # ==================================================================
     st.markdown(
         """
         <div class="topbar">
@@ -918,9 +804,6 @@ def main() -> None:
 
     col_map, col_side = st.columns([1.3, 1.0], gap="medium")
 
-    # ==================================================================
-    # LEFT: Location card (city, restaurant, map, pin actions)
-    # ==================================================================
     with col_map:
         with st.container(border=True):
             st.markdown(
@@ -1045,9 +928,6 @@ def main() -> None:
         st.session_state.map_nonce += 1
         st.rerun()
 
-    # ==================================================================
-    # RIGHT: Result card (ETA + CTA) above the tabbed parameter card
-    # ==================================================================
     with col_side:
         with st.container(border=True):
             eta_slot = st.container()
@@ -1078,7 +958,6 @@ def main() -> None:
             else:
                 render_rider_controls()
 
-    # Snapshot all active inputs so stale predictions are cleared whenever any control changes
     current_signature = (
         selected_restaurant.id,
         st.session_state.delivery_coords,
@@ -1164,9 +1043,6 @@ def main() -> None:
     wknd_label = "Weekend" if day_name in {"Saturday", "Sunday"} else "Weekday"
     tod_label = derive_time_of_day(st.session_state.in_order_hour).replace("_", " ").title()
 
-    # ------------------------------------------------------------------
-    # Fill the ETA card now that the prediction state is final
-    # ------------------------------------------------------------------
     if result is not None:
         eta_html = (
             f'<div class="eta-value">{result.predicted_minutes:.1f}<span>min</span></div>'
@@ -1219,9 +1095,6 @@ def main() -> None:
                     width="stretch",
                 )
 
-    # ==================================================================
-    # BOTTOM: Section 2 explainability once a prediction exists
-    # ==================================================================
     if exp_result is not None:
         render_explanations(exp_result)
     else:

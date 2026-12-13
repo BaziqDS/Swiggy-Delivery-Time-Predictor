@@ -19,7 +19,6 @@ if __name__ == "__main__":
         size_kb = path.stat().st_size / 1024.0
         logger.info(f"Saved {name} -> {path} ({size_kb:.1f} KB)")
 
-    # Smoke-test reloading from saved artifacts on 1 held-out test row
     explainer = DeliveryExplainer(root)
     test_df = pd.read_csv(root / "data" / "interim" / "test.csv").dropna().reset_index(drop=True)
     sample_row = test_df[explainer.raw_features].iloc[[0]]

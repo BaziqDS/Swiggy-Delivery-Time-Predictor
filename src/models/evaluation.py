@@ -44,11 +44,9 @@ if __name__ == "__main__":
         metadata = json.load(f)
     selected_model_name = metadata["selected_model"]
 
-    # Load saved final black-box model and linear baseline
     final_model = joblib.load(models_dir / "model.joblib")
     baseline_lr = joblib.load(models_dir / "baseline_linear.joblib")
 
-    # Fit interpretable DecisionTreeRegressor baseline on the same training split for test comparison
     baseline_dt = DecisionTreeRegressor(max_depth=8, min_samples_leaf=20, random_state=42)
     baseline_dt.fit(X_train, y_train)
 
@@ -93,7 +91,6 @@ if __name__ == "__main__":
             f"Test MAE={test_m['mae']:.4f}, RMSE={test_m['rmse']:.4f}, R2={test_m['r2']:.4f}"
         )
 
-    # Quantify accuracy vs interpretability gain
     lr_test = results_dict["models"]["LinearRegression"]["test"]
     dt_test = results_dict["models"]["DecisionTreeRegressor (depth=8)"]["test"]
     bb_test = results_dict["models"][f"Tuned {selected_model_name}"]["test"]

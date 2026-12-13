@@ -84,7 +84,6 @@ def _encode_raw_df_for_lime(
     raw_features: list[str],
     category_to_idx: dict[str, dict[str, int]],
 ) -> np.ndarray:
-    """Encode the 18 raw input features into a numeric array for LimeTabularExplainer."""
     out = np.zeros((len(df), len(raw_features)), dtype=np.float64)
     for col_idx, col in enumerate(raw_features):
         if col in category_to_idx:
@@ -106,7 +105,6 @@ def _decode_lime_array_to_df(
     categorical_names: dict[int, list[str]],
     int_columns: set[str],
 ) -> pd.DataFrame:
-    """Decode perturbed LIME samples back into the exact 18-column raw DataFrame schema."""
     data: dict[str, Any] = {}
     for col_idx, col in enumerate(raw_features):
         col_vals = arr[:, col_idx]
@@ -127,7 +125,6 @@ def _decode_lime_array_to_df(
 
 
 def build_and_save_artifacts(root_dir: Path | None = None) -> dict[str, Path]:
-    """Build and persist TreeSHAP and LIME artifacts from the trained model and training data."""
     root = root_dir or Path(__file__).resolve().parent.parent.parent
     models_dir = root / "models"
     train_raw_path = root / "data" / "interim" / "train.csv"
@@ -140,12 +137,10 @@ def build_and_save_artifacts(root_dir: Path | None = None) -> dict[str, Path]:
     target: str = metadata["target"]
     categorical_values: dict[str, list[str]] = metadata["categorical_values"]
 
-    # 1. Exact TreeSHAP explainer for XGBoost (Ch. 20)
     shap_explainer = shap.TreeExplainer(model)
     shap_path = models_dir / "shap_explainer.joblib"
     joblib.dump(shap_explainer, shap_path, compress=3)
 
-    # 2. LIME background artifact in the 18 original raw feature space (Ch. 19)
     train_df = pd.read_csv(train_raw_path).dropna().reset_index(drop=True)
     X_train_raw = train_df[raw_features]
 
@@ -213,8 +208,6 @@ def _format_feature_value(feature: str, value: Any) -> str:
 
 
 class DeliveryExplainer:
-    """Loads saved model, preprocessor, TreeSHAP, and LIME artifacts for local explanations."""
-
     def __init__(self, root_dir: Path | None = None) -> None:
         self.root_dir = root_dir or Path(__file__).resolve().parent.parent.parent
         models_dir = self.root_dir / "models"
@@ -238,7 +231,6 @@ class DeliveryExplainer:
         self._lime_cat_to_idx: dict[str, dict[str, int]] = self.lime_artifacts["category_to_idx"]
         self._lime_int_cols: set[str] = set(self.lime_artifacts["int_columns"])
 
-        # Initialize LimeTabularExplainer once so quartile discretization is cached across calls
         self._lime_explainer = LimeTabularExplainer(
             training_data=self._lime_training_data,
             feature_names=self.raw_features,
@@ -267,7 +259,6 @@ class DeliveryExplainer:
         shap_vals_transformed = np.ravel(self.shap_explainer.shap_values(transformed_df))
         expected_val = float(np.ravel(self.shap_explainer.expected_value)[0])
 
-        # Aggregate one-hot encoded SHAP values additively back to the 18 original input features
         raw_attributions: dict[str, float] = {f: 0.0 for f in self.raw_features}
         trans_cols = (
             list(transformed_df.columns)

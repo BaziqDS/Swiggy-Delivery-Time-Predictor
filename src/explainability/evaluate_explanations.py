@@ -129,8 +129,6 @@ def run_evaluation(
         "directional_agreement_shared_top3": summarize_metric(dir_valid) if dir_valid else None,
     }
 
-    # Select 3 representative cases per Section 3 of Project 2 PDF
-    # Case 1: High LIME fidelity with strong LIME/SHAP agreement
     case_1 = max(
         detailed_cases,
         key=lambda c: (
@@ -140,11 +138,9 @@ def run_evaluation(
         ),
     )
 
-    # Case 2: Low LIME fidelity (distinct from Case 1)
     remaining_for_2 = [c for c in detailed_cases if c["test_index"] != case_1["test_index"]]
     case_2 = min(remaining_for_2, key=lambda c: c["lime_fidelity_r2"])
 
-    # Case 3: Substantial disagreement between LIME and SHAP (distinct from Case 1 & Case 2)
     used_indices = {case_1["test_index"], case_2["test_index"]}
     remaining_for_3 = [c for c in detailed_cases if c["test_index"] not in used_indices]
     case_3 = min(
@@ -156,7 +152,6 @@ def run_evaluation(
         ),
     )
 
-    # Seed stability check: 1 held-out test observation across 5 random seeds
     seeds = stability_seeds or [11, 22, 33, 44, 55]
     stability_target_idx = int(sampled_df.index[0])
     stability_row_df = pd.DataFrame([sampled_df.iloc[0][explainer.raw_features]])
@@ -203,7 +198,6 @@ def run_evaluation(
             }
         )
 
-    # Pairwise Top-3 overlap across all C(5,2)=10 seed pairs
     pairwise_overlaps: list[float] = []
     for i in range(len(top3_sets)):
         for j in range(i + 1, len(top3_sets)):

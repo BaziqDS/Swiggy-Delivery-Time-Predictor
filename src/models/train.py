@@ -47,7 +47,6 @@ def build_feature_metadata(
         else:
             categorical_values[col] = sorted(raw_train_df[col].dropna().astype(str).unique().tolist())
 
-    # Map each transformed feature back to its original raw input feature
     transformed_to_raw = {}
     for tc in trans_columns:
         if tc in raw_features:
@@ -102,13 +101,11 @@ if __name__ == "__main__":
     joblib.dump(model, model_save_dir / "model.joblib")
     logger.info(f"Saved trained {selected_model} model to {model_save_dir / 'model.joblib'}")
 
-    # Save interpretable linear baseline for held-out test comparison
     baseline_lr = LinearRegression()
     baseline_lr.fit(X_train, y_train)
     joblib.dump(baseline_lr, model_save_dir / "baseline_linear.joblib")
     logger.info("Saved LinearRegression baseline model")
 
-    # Save feature schema and mapping metadata for inference and explainability
     raw_train_df = load_data(train_raw_path).dropna().reset_index(drop=True)
     metadata = build_feature_metadata(
         raw_train_df=raw_train_df,
