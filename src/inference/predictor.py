@@ -59,6 +59,7 @@ class DeliveryTimePredictor:
         reports_dir = self.root_dir / "reports"
 
         self.preprocessor = joblib.load(models_dir / "preprocessor.joblib")
+        self.preprocessor.set_output(transform="pandas")
         self.model = joblib.load(models_dir / "model.joblib")
 
         with open(models_dir / "feature_metadata.json", "r", encoding="utf-8") as f:

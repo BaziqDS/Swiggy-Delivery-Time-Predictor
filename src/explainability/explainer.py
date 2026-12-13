@@ -220,6 +220,7 @@ class DeliveryExplainer:
         models_dir = self.root_dir / "models"
 
         self.preprocessor = joblib.load(models_dir / "preprocessor.joblib")
+        self.preprocessor.set_output(transform="pandas")
         self.model = joblib.load(models_dir / "model.joblib")
         self.shap_explainer = joblib.load(models_dir / "shap_explainer.joblib")
         self.lime_artifacts: dict = joblib.load(models_dir / "lime_artifacts.joblib")
@@ -268,7 +269,12 @@ class DeliveryExplainer:
 
         # Aggregate one-hot encoded SHAP values additively back to the 18 original input features
         raw_attributions: dict[str, float] = {f: 0.0 for f in self.raw_features}
-        for col_name, val in zip(transformed_df.columns, shap_vals_transformed):
+        trans_cols = (
+            list(transformed_df.columns)
+            if hasattr(transformed_df, "columns")
+            else self.transformed_features
+        )
+        for col_name, val in zip(trans_cols, shap_vals_transformed):
             orig_feat = self.transformed_to_raw.get(col_name, col_name)
             raw_attributions[orig_feat] = raw_attributions.get(orig_feat, 0.0) + float(val)
 

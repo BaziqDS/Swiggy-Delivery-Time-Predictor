@@ -99,6 +99,13 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     font-size: 0.74rem;
     color: #71717A;
 }
+.sb-field-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #09090B;
+    margin-top: 0.35rem;
+    margin-bottom: -0.55rem;
+}
 .page-heading {
     margin: 0.15rem 0 0 0;
     font-size: 1.45rem;
@@ -459,6 +466,7 @@ def main() -> None:
             if ct_val is not None:
                 st.session_state.in_city_type = ct_val
 
+            st.markdown('<div class="sb-field-label">Road Traffic</div>', unsafe_allow_html=True)
             t_val = ui.toggle_group(
                 options=list(TRAFFIC_LABELS.keys()),
                 value=st.session_state.in_traffic,
@@ -473,6 +481,7 @@ def main() -> None:
             if t_val is not None:
                 st.session_state.in_traffic = t_val
 
+            st.markdown('<div class="sb-field-label">Order Type</div>', unsafe_allow_html=True)
             o_val = ui.toggle_group(
                 options=list(ORDER_LABELS.keys()),
                 value=st.session_state.in_order_type,
@@ -487,6 +496,7 @@ def main() -> None:
             if o_val is not None:
                 st.session_state.in_order_type = o_val
 
+            st.markdown('<div class="sb-field-label">Batched Deliveries</div>', unsafe_allow_html=True)
             m_val = ui.toggle_group(
                 options=[0, 1, 2, 3],
                 value=st.session_state.in_multiple,
@@ -530,6 +540,7 @@ def main() -> None:
             if h_val is not None:
                 st.session_state.in_order_hour = int(h_val)
 
+            st.markdown('<div class="sb-field-label">Prep & Pickup Time</div>', unsafe_allow_html=True)
             p_val = ui.toggle_group(
                 options=[5, 10, 15],
                 value=int(st.session_state.in_pickup_min),
@@ -575,6 +586,7 @@ def main() -> None:
             if v_val is not None:
                 st.session_state.in_vehicle = v_val
 
+            st.markdown('<div class="sb-field-label">Vehicle Condition</div>', unsafe_allow_html=True)
             vc_val = ui.toggle_group(
                 options=[0, 1, 2],
                 value=st.session_state.in_vehicle_cond,
@@ -848,7 +860,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # ROW 2: Map Card (Left) + Order Inspector Card (Right)
     # ------------------------------------------------------------------
-    grid_map, grid_inspect = st.columns([1.55, 1.0], gap="medium")
+    grid_map, grid_inspect = st.columns([1.3, 1.0], gap="medium")
 
     with grid_map:
         with st.container(border=True):
@@ -931,7 +943,7 @@ def main() -> None:
             if inspect_tab == "Summary":
                 summary_rows = [
                     {"Field": "City", "Value": f"{selected_restaurant.city_label} ({selected_restaurant.city_code})"},
-                    {"Field": "Restaurant", "Value": f"{selected_restaurant.name}, {selected_restaurant.area}"},
+                    {"Field": "Restaurant", "Value": selected_restaurant.name},
                     {"Field": "Weather", "Value": WEATHER_LABELS[st.session_state.in_weather]},
                     {"Field": "Traffic", "Value": TRAFFIC_LABELS[st.session_state.in_traffic]},
                     {"Field": "City Area", "Value": CITY_TYPE_LABELS[st.session_state.in_city_type]},
@@ -946,7 +958,7 @@ def main() -> None:
                     summary_rows,
                     columns=[
                         ui.TableColumn("Field", "Parameter"),
-                        ui.TableColumn("Value", "Selected Value", align="right"),
+                        ui.TableColumn("Value", "Value", align="right"),
                     ],
                     max_height=350,
                     key="summary_table",
