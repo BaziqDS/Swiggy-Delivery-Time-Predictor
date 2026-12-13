@@ -1,0 +1,56 @@
+{
+  "train_samples": 28540,
+  "test_samples": 9524,
+  "num_raw_features": 18,
+  "num_transformed_features": 54,
+  "selected_model": "Tuned XGBoost",
+  "models": {
+    "LinearRegression": {
+      "category": "Interpretable Baseline",
+      "train": {
+        "mae": 4.726332905014281,
+        "rmse": 5.922987219788796,
+        "r2": 0.5959773185945925
+      },
+      "test": {
+        "mae": 4.777394902510754,
+        "rmse": 5.9624699986775775,
+        "r2": 0.5947750764679058
+      }
+    },
+    "DecisionTreeRegressor (depth=8)": {
+      "category": "Interpretable Baseline",
+      "train": {
+        "mae": 3.660261967853669,
+        "rmse": 4.624641073640601,
+        "r2": 0.7536910348307403
+      },
+      "test": {
+        "mae": 3.7777532460370913,
+        "rmse": 4.767096922724197,
+        "r2": 0.7409690256349255
+      }
+    },
+    "Tuned XGBoost": {
+      "category": "Selected Black-Box",
+      "train": {
+        "mae": 2.552166700363159,
+        "rmse": 3.1678366661071777,
+        "r2": 0.8844287395477295
+      },
+      "test": {
+        "mae": 3.050548791885376,
+        "rmse": 3.786668062210083,
+        "r2": 0.836560070514679
+      }
+    }
+  },
+  "accuracy_vs_interpretability_gain": {
+    "mae_reduction_vs_linear_min": 1.7268,
+    "mae_reduction_vs_linear_pct": 36.15,
+    "r2_gain_vs_linear": 0.2418,
+    "mae_reduction_vs_tree_min": 0.7272,
+    "mae_reduction_vs_tree_pct": 19.25,
+    "r2_gain_vs_tree": 0.0956
+  }
+}

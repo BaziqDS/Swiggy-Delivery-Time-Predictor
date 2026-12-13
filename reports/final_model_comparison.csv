@@ -1,0 +1,4 @@
+model,category,train_mae,test_mae,train_rmse,test_rmse,train_r2,test_r2
+LinearRegression,Interpretable Baseline,4.7263,4.7774,5.923,5.9625,0.596,0.5948
+DecisionTreeRegressor (depth=8),Interpretable Baseline,3.6603,3.7778,4.6246,4.7671,0.7537,0.741
+Tuned XGBoost,Selected Black-Box,2.5522,3.0505,3.1678,3.7867,0.8844,0.8366
